@@ -576,10 +576,11 @@ function renderSummary(sums, currentFiltered) {
     } else {
         // 2) Po výbere kategórie zobraz iba jej podkategórie.
         const subSums = {};
+        const isRefundSub = buildRefundClassifier();
         currentFiltered.forEach(item => {
-            if (item.type === 'expense' && item.category === activeCategoryFilter) {
+            if (item.category === activeCategoryFilter && (item.type === 'expense' || isRefundSub(item))) {
                 const subName = item.sub || 'Nezaradené';
-                subSums[subName] = (subSums[subName] || 0) + Number(item.amount || 0);
+                subSums[subName] = (subSums[subName] || 0) + expenseContribution(item, isRefundSub);
             }
         });
 
@@ -679,11 +680,13 @@ function renderList() {
 
     currentFiltered = currentFiltered.filter(matchesSearch);
 
+    // v2.57: dobropis (príjem v kategórii výdavkov) znižuje súčet kategórie.
     const sums = {};
+    const isRefundList = buildRefundClassifier();
     currentFiltered.forEach(item => {
-        if (item.type === 'expense') {
+        if (item.type === 'expense' || isRefundList(item)) {
             if (!sums[item.category]) sums[item.category] = 0;
-            sums[item.category] += item.amount;
+            sums[item.category] += expenseContribution(item, isRefundList);
         }
     });
 

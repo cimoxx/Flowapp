@@ -110,6 +110,7 @@ function rebuildForecastIndex(force = false) {
 
     const index = { months: Object.create(null), years: Object.create(null), incomeMonths: Object.create(null) };
     const rows = Array.isArray(db) ? db : [];
+    const isRefund = buildRefundClassifier(rows);   // v2.57: dobropis znižuje výdavky kategórie, nie je príjem
     rows.forEach(item => {
         if (!item || item.deleted) return;
         const clean = getCleanDateStr(item.date);
@@ -124,7 +125,8 @@ function rebuildForecastIndex(force = false) {
         if (!index.months[key]) index.months[key] = Object.create(null);
         if (!index.months[key][category]) index.months[key][category] = { variableExpense: 0, recurringExpense: 0, income: 0, recurringIncome: 0, variableIncome: 0, totalExpense: 0, count: 0 };
         const bucket = index.months[key][category];
-        if (item.type === 'income') {
+        const refund = isRefund(item);
+        if (item.type === 'income' && !refund) {
             bucket.income += amount;
             if (item.isRecurring) bucket.recurringIncome += amount;
             else bucket.variableIncome += amount;
@@ -140,18 +142,19 @@ function rebuildForecastIndex(force = false) {
             if (item.isRecurring) incomeMonth.bySub[sub].recurring += amount;
             else incomeMonth.bySub[sub].variable += amount;
             incomeMonth.bySub[sub].count += 1;
-        } else if (item.type === 'expense') {
-            bucket.totalExpense += amount;
-            if (item.isRecurring) bucket.recurringExpense += amount;
-            else bucket.variableExpense += amount;
-            bucket.count += 1;
+        } else if (item.type === 'expense' || refund) {
+            const signed = refund ? -amount : amount;
+            bucket.totalExpense += signed;
+            if (item.isRecurring) bucket.recurringExpense += signed;
+            else bucket.variableExpense += signed;
+            if (!refund) bucket.count += 1;
         }
         if (!index.years[year]) index.years[year] = { monthsWithCategory: Object.create(null), totals: Object.create(null), observedMonths: new Set() };
         index.years[year].observedMonths.add(month);
         if (!index.years[year].monthsWithCategory[category]) index.years[year].monthsWithCategory[category] = new Set();
         if (item.type === 'expense' && !item.isRecurring && amount > 0) index.years[year].monthsWithCategory[category].add(month);
-        if (item.type === 'expense' && !item.isRecurring) {
-            index.years[year].totals[category] = (index.years[year].totals[category] || 0) + amount;
+        if ((item.type === 'expense' || refund) && !item.isRecurring) {
+            index.years[year].totals[category] = (index.years[year].totals[category] || 0) + (refund ? -amount : amount);
         }
     });
     flowForecastIndex = index;
@@ -520,7 +523,7 @@ function getHistoricalCategorySpend(category, targetYear, targetMonth) {
         const m = m1 - 1;
         if (!Number.isFinite(y) || !Number.isFinite(m)) return;
         if (monthStart(y, m) >= cutoff) return;
-        const value = getIndexedCategoryValue(y, m, category, 'variableExpense');
+        const value = Math.max(0, getIndexedCategoryValue(y, m, category, 'variableExpense'));   // v2.57: dobropis nezíska zápornú históriu
         rows.push({ year:y, month:m, value });
     });
     rows.sort((a,b) => monthStart(b.year,b.month) - monthStart(a.year,a.month));
@@ -549,7 +552,7 @@ function getHistoricalYearSeasonality(category, targetYear, targetMonth) {
         let annualMonths = 0;
         for (let m = 0; m < 12; m++) {
             if (!isHistoricalMonthAvailable(year, m, targetYear, targetMonth)) continue;
-            annualTotal += getIndexedCategoryValue(year, m, category, 'variableExpense');
+            annualTotal += Math.max(0, getIndexedCategoryValue(year, m, category, 'variableExpense'));
             annualMonths++;
         }
         if (annualMonths < 4 || annualTotal <= 0) return;

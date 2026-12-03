@@ -234,12 +234,15 @@ function filterFromStats(cat, sub = null) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+// v2.57: príjem v inej kategórii než Príjem je dobropis. Vo výdavkoch znižuje kategóriu, medzi príjmami sa nepočíta.
 function buildAggregateData(filtered, dataMode, levelMode) {
     const sums = {};
+    const isRefund = buildRefundClassifier();
 
     filtered.forEach(item => {
-        if (dataMode === 'expense' && item.type !== 'expense') return;
-        if (dataMode === 'income' && item.type !== 'income') return;
+        const refund = isRefund(item);
+        if (dataMode === 'expense' && item.type !== 'expense' && !refund) return;
+        if (dataMode === 'income' && (item.type !== 'income' || refund)) return;
 
         let key = item.category || 'Nezaradené';
         if (levelMode === 'sub') {
@@ -251,20 +254,28 @@ function buildAggregateData(filtered, dataMode, levelMode) {
 
         if (dataMode === 'balance') {
             sums[key] += item.type === 'income' ? val : -val;
+        } else if (dataMode === 'expense' && refund) {
+            sums[key] -= val;
         } else {
             sums[key] += val;
         }
     });
+
+    if (dataMode !== 'balance') {
+        Object.keys(sums).forEach(key => { if (Math.abs(sums[key]) < 0.005) delete sums[key]; });
+    }
 
     return { working: [...filtered], sums };
 }
 
 function buildNestedBreakdown(filtered, dataMode) {
     const result = {};
+    const isRefund = buildRefundClassifier();
 
     filtered.forEach(item => {
-        if (dataMode === 'expense' && item.type !== 'expense') return;
-        if (dataMode === 'income' && item.type !== 'income') return;
+        const refund = isRefund(item);
+        if (dataMode === 'expense' && item.type !== 'expense' && !refund) return;
+        if (dataMode === 'income' && (item.type !== 'income' || refund)) return;
 
         const cat = item.category || 'Nezaradené';
         const sub = item.sub || 'Nezaradené';
@@ -275,11 +286,18 @@ function buildNestedBreakdown(filtered, dataMode) {
 
         const signedValue = dataMode === 'balance'
             ? (item.type === 'income' ? amount : -amount)
-            : amount;
+            : (dataMode === 'expense' && refund ? -amount : amount);
 
         result[cat].total += signedValue;
         result[cat].subs[sub] += signedValue;
     });
+
+    if (dataMode !== 'balance') {
+        Object.keys(result).forEach(cat => {
+            Object.keys(result[cat].subs).forEach(sub => { if (Math.abs(result[cat].subs[sub]) < 0.005) delete result[cat].subs[sub]; });
+            if (Math.abs(result[cat].total) < 0.005) delete result[cat];
+        });
+    }
 
     return result;
 }
@@ -384,8 +402,9 @@ function renderAnalyticsSummaryCards(filtered, sums, dataMode) {
     const topCategory = labels[0] || '—';
 
     let transactionCount = filtered.length;
+    const isRefund = buildRefundClassifier();
     if (dataMode === 'expense') transactionCount = filtered.filter(i => i.type === 'expense').length;
-    if (dataMode === 'income') transactionCount = filtered.filter(i => i.type === 'income').length;
+    if (dataMode === 'income') transactionCount = filtered.filter(i => i.type === 'income' && !isRefund(i)).length;
 
     const avg = transactionCount > 0 ? total / transactionCount : 0;
 

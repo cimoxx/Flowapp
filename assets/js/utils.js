@@ -145,3 +145,31 @@ function refreshYearSelectors() {
         }
     });
 }
+
+// v2.57: Dobropis = príjem v kategórii výdavkov (napr. vrátený tovar v kategórii Domácnosť).
+// Znižuje výdavky tejto kategórie a nepočíta sa medzi príjmy. Príjem v kategórii príjmov (Prijem, Príjmy, Príjem…)
+// ostáva obyčajným príjmom. Kategória, v ktorej nie je žiadny výdavok (vlastná kategória iba pre príjmy), sa berie
+// ako kategória príjmov, takže výplata sa nikdy omylom neodpočíta od výdavkov.
+function isIncomeCategoryLabel(category) {
+    const key = String(category || '').trim().toLocaleLowerCase('sk-SK').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return /^prij[em]/.test(key);
+}
+
+// Vráti funkciu tx => je dobropis. Zostaví sa raz za prechod cez dáta (jeden prechod cez rows).
+function buildRefundClassifier(rows) {
+    const list = Array.isArray(rows) ? rows : (typeof db !== 'undefined' && Array.isArray(db) ? db : []);
+    const expenseCategories = new Set();
+    list.forEach(t => { if (t && !t.deleted && t.type === 'expense') expenseCategories.add(String(t.category || '')); });
+    return tx => Boolean(tx) && tx.type === 'income'
+        && !isIncomeCategoryLabel(tx.category)
+        && expenseCategories.has(String(tx.category || ''));
+}
+
+// Príspevok transakcie k výdavkom: výdavok +suma, dobropis −suma, ostatné 0.
+function expenseContribution(tx, isRefund) {
+    const amount = Number(tx && tx.amount) || 0;
+    if (!tx) return 0;
+    if (tx.type === 'expense') return amount;
+    return isRefund && isRefund(tx) ? -amount : 0;
+}
+
