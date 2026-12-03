@@ -1,5 +1,10 @@
 # Flow changelog
 
+## v2.57.0 – Dobropis znižuje výdavky kategórie
+
+- Príjem zapísaný v inej kategórii než Príjmy sa berie ako dobropis. Znižuje výdavky tej kategórie vo všetkých prehľadoch, predpovedi aj rozpočte, takže nákup 100 € a vrátený tovar 100 € dajú výdavky 0 €.
+- Dobropis sa nepočíta medzi príjmy, aby sa peniaze nezapočítali dvakrát. Príjem v kategórii Príjmy ostáva príjmom.
+
 ## v2.56.0 – Kompaktnejší formulár Nová transakcia
 
 - Formulár Nová transakcia je o tretinu nižší. Poznámka aj dátum sú vedľa seba a vidno ich bez posúvania, kartu Predvolené hodnoty a podnadpis som odstránil, dlaždice kategórií a pole sumy sú o niečo nižšie.

@@ -3,6 +3,14 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.57.0",
+    "title": "Dobropis znižuje výdavky kategórie",
+    "items": [
+      "Príjem zapísaný v inej kategórii než Príjmy sa berie ako dobropis. Znižuje výdavky tej kategórie vo všetkých prehľadoch, predpovedi aj rozpočte, takže nákup 100 € a vrátený tovar 100 € dajú výdavky 0 €.",
+      "Dobropis sa nepočíta medzi príjmy, aby sa peniaze nezapočítali dvakrát. Príjem v kategórii Príjmy ostáva príjmom."
+    ]
+  },
+  {
     "version": "2.56.0",
     "title": "Kompaktnejší formulár Nová transakcia",
     "items": [

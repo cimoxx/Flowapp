@@ -203,6 +203,12 @@ function getBudgetDataset() {
         }
     }
 
+    const isRefundBudget = buildRefundClassifier();
+    const refundsForMonth = incomes.filter(isRefundBudget);
+    const realIncomes = incomes.filter(item => !isRefundBudget(item));
+    const refundOf = id => refundsForMonth.filter(item => item.category === id)
+        .reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+
     const expenseCategories = categories.filter(c => c.id !== 'Prijem');
 
     const categoryRows = expenseCategories.map(cat => {
@@ -210,6 +216,7 @@ function getBudgetDataset() {
             expenses
                 .filter(item => item.category === cat.id)
                 .reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0)
+            - refundOf(cat.id)
         );
 
         const rec = getWeightedRecommendedBudget(cat.id, year, month);
@@ -234,8 +241,8 @@ function getBudgetDataset() {
     });
 
     const totalRecommended = round2(categoryRows.reduce((sum, row) => sum + row.recommended, 0));
-    const totalSpent = round2(sumAmount(expenses));
-    const totalIncome = round2(sumAmount(incomes));
+    const totalSpent = round2(sumAmount(expenses) - sumAmount(refundsForMonth));
+    const totalIncome = round2(sumAmount(realIncomes));
     const totalForecast = round2(categoryRows.reduce((sum, row) => sum + row.forecast, 0));
     const safeToSpend = round2(totalRecommended - totalForecast);
 
