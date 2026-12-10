@@ -545,7 +545,7 @@ function matchesSearch(item) {
     return haystack.includes(transactionSearchQuery);
 }
 
-function renderSummary(sums, currentFiltered) {
+function renderSummary(sums, currentFiltered, incomeSums = {}) {
     const container = document.getElementById('category-summary');
     if (!container) return;
 
@@ -561,8 +561,18 @@ function renderSummary(sums, currentFiltered) {
     // 1) Bez vybratej kategórie: zobraz iba kategórie.
     if (activeCategoryFilter === null) {
         const sortedCategories = Object.keys(sums).sort((a, b) => sums[b] - sums[a]);
-        if (sortedCategories.length > 0) {
+        const sortedIncome = Object.keys(incomeSums).sort((a, b) => incomeSums[b] - incomeSums[a]);
+        if (sortedCategories.length > 0 || sortedIncome.length > 0) {
             html += '<div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">';
+            // v2.58: príjmové kategórie majú vlastné dlaždice (zelená suma, +) za výdavkovými.
+            sortedIncome.forEach(category => {
+                html += `
+                    <button type="button" onclick="toggleFilter(${jsArg(category)})" class="summary-card p-2.5 cursor-pointer flex flex-col justify-between shrink-0 text-left">
+                        <span class="text-[9px] font-black uppercase text-emerald-400/90 truncate">${escHtml(category)}</span>
+                        <span class="text-[13px] font-extrabold mt-1 text-emerald-400">+${incomeSums[category].toFixed(2)} €</span>
+                    </button>
+                `;
+            });
             sortedCategories.forEach(category => {
                 html += `
                     <button type="button" onclick="toggleFilter(${jsArg(category)})" class="summary-card p-2.5 cursor-pointer flex flex-col justify-between shrink-0 text-left">
@@ -584,7 +594,16 @@ function renderSummary(sums, currentFiltered) {
             }
         });
 
-        const sortedSubs = Object.keys(subSums).sort((a, b) => subSums[b] - subSums[a]);
+        const incomeSubSums = {};
+        currentFiltered.forEach(item => {
+            if (item.category === activeCategoryFilter && item.type === 'income' && !isRefundSub(item)) {
+                const subName = item.sub || 'Nezaradené';
+                incomeSubSums[subName] = (incomeSubSums[subName] || 0) + (Number(item.amount) || 0);
+            }
+        });
+        const useIncomeSubs = Object.keys(subSums).length === 0;
+        const shownSubs = useIncomeSubs ? incomeSubSums : subSums;
+        const sortedSubs = Object.keys(shownSubs).sort((a, b) => shownSubs[b] - shownSubs[a]);
         if (sortedSubs.length > 0) {
             html += '<div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">';
             sortedSubs.forEach(sub => {
@@ -592,7 +611,7 @@ function renderSummary(sums, currentFiltered) {
                 html += `
                     <button type="button" onclick="toggleSubFilter(${jsArg(sub)})" class="summary-card ${isActive ? 'active-filter' : ''} p-2.5 cursor-pointer flex flex-col justify-between shrink-0 text-left">
                         <span class="text-[9px] font-black uppercase text-amber-500/80 truncate">${escHtml(sub)}</span>
-                        <span class="text-[13px] font-extrabold mt-1">${subSums[sub].toFixed(2)} €</span>
+                        <span class="text-[13px] font-extrabold mt-1">${useIncomeSubs ? '+' : ''}${shownSubs[sub].toFixed(2)} €</span>
                     </button>
                 `;
             });
@@ -690,7 +709,14 @@ function renderList() {
         }
     });
 
-    renderSummary(sums, currentFiltered);
+    const incomeSums = {};
+    currentFiltered.forEach(item => {
+        if (item.type === 'income' && !isRefundList(item)) {
+            incomeSums[item.category] = (incomeSums[item.category] || 0) + (Number(item.amount) || 0);
+        }
+    });
+
+    renderSummary(sums, currentFiltered, incomeSums);
     renderActiveFilterSummary();
 
     if (activeCategoryFilter) {

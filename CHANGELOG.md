@@ -1,5 +1,9 @@
 # Flow changelog
 
+## v2.58.0 – Príjmy v rýchlych filtroch
+
+- V rýchlych filtroch na obrazovke Transakcie pribudli dlaždice príjmových kategórií (zelená suma s +). Po klepnutí sa zoznam prefiltruje na príjmy danej kategórie a ukážu sa jej podkategórie (Lukáš, Zdenka…). Dobropisy medzi ne nepatria.
+
 ## v2.57.0 – Dobropis znižuje výdavky kategórie
 
 - Príjem zapísaný v inej kategórii než Príjmy sa berie ako dobropis. Znižuje výdavky tej kategórie vo všetkých prehľadoch, predpovedi aj rozpočte, takže nákup 100 € a vrátený tovar 100 € dajú výdavky 0 €.
