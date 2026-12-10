@@ -87,3 +87,16 @@ test('zoznam: súčet kategórie je čistý (nákup 100 − dobropis 100 = 0)', 
     assert.equal(isRefund(app.run('db').find(t => t.type === 'income')), true);
     assert.equal(app.run('expenseContribution(db.find(t => t.type === "income"), buildRefundClassifier())'), -100);
 });
+
+test('rýchle filtre: príjmové kategórie majú vlastné dlaždice a dobropis medzi ne nepatrí', () => {
+    const app = appOf([purchase({ amount: 80 }), refund({ amount: 30 }), salary()]);
+    app.run(`document.getElementById = () => ({ classList: { contains: () => false }, set innerHTML(v) { globalThis.__chips = v; } })`);
+    app.run(`renderSummary({ Strava: 50 }, db, { 'Príjmy': 2000 })`);
+    const html = app.run('globalThis.__chips');
+    assert.match(html, /\+2000\.00 €/);
+    assert.match(html, /50\.00 €/);
+    assert.ok(html.indexOf('Príjmy') < html.indexOf('Strava'), 'príjmy idú prvé');
+    app.run(`activeCategoryFilter = 'Príjmy'`);
+    app.run(`renderSummary({}, db, {})`);
+    assert.match(app.run('globalThis.__chips'), /Lukáš[\s\S]*\+2000\.00 €/);
+});

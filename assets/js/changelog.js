@@ -3,6 +3,13 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.58.0",
+    "title": "Príjmy v rýchlych filtroch",
+    "items": [
+      "V rýchlych filtroch na obrazovke Transakcie pribudli dlaždice príjmových kategórií (zelená suma s +). Po klepnutí sa zoznam prefiltruje na príjmy danej kategórie a ukážu sa jej podkategórie (Lukáš, Zdenka…). Dobropisy medzi ne nepatria."
+    ]
+  },
+  {
     "version": "2.57.0",
     "title": "Dobropis znižuje výdavky kategórie",
     "items": [
