@@ -3,6 +3,13 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.59.0",
+    "title": "Priradenie transakcie k naplánovanej udalosti",
+    "items": [
+      "Keď uložíš novú transakciu, ktorá sedí na naplánovanú udalosť (rovnaký typ, podobná suma a dátum), Flow sa v oznámení opýta „Je to udalosť?“. Jedno klepnutie na Priradiť udalosť označí ako splnenú a prestane ju počítať medzi očakávané. Ak nič neurobíš, oznámenie zmizne a nič sa nezmení."
+    ]
+  },
+  {
     "version": "2.58.0",
     "title": "Príjmy v rýchlych filtroch",
     "items": [

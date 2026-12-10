@@ -3535,6 +3535,22 @@ function getPlannedEventCandidates(event){
       .slice(0,8);
 }
 
+// v2.59: po uložení novej transakcie nájde čakajúcu udalosť, ktorej môže zodpovedať (rovnaká skóre ako ručná kontrola).
+// Prechádza iba čakajúce udalosti rovnakého typu, takže je to lacné aj pri veľa dátach.
+const FLOW_EVENT_SUGGEST_MIN_SCORE = 70;
+function findPlannedEventForTransaction(tx){
+    if(!tx || tx.deleted || tx.isRecurring || !Array.isArray(flowPlannedEvents) || !flowPlannedEvents.length) return null;
+    const type=String(tx.type||'expense');
+    let best=null;
+    for(const event of flowPlannedEvents){
+        if(!event || event.deleted || isPlannedEventCompleted(event)) continue;
+        if(String(event.type||'expense')!==type) continue;
+        const score=plannedEventCandidateScore(event,tx);
+        if(score>=FLOW_EVENT_SUGGEST_MIN_SCORE && (!best || score>best.score)) best={event,score};
+    }
+    return best;
+}
+
 function openPlannedEventStatus(eventId){
     const item=flowPlannedEvents.find(e=>String(e.id)===String(eventId));
     if(!item) return;

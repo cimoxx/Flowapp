@@ -301,6 +301,20 @@ function handleSave(e) {
     updateBurnRateTab();
     processSyncQueue();
 
+    // v2.59: ak nová transakcia sedí na naplánovanú udalosť, toast sa opýta, či ju priradiť (bez blokovania, jedno klepnutie).
+    const eventMatch = !existingId && typeof findPlannedEventForTransaction === 'function' ? findPlannedEventForTransaction(entry) : null;
+    if (eventMatch) {
+        const ev = eventMatch.event;
+        showToast({
+            type: 'info',
+            title: 'Transakcia uložená. Je to udalosť?',
+            text: `${ev.title || 'Plánovaná udalosť'} · ${parseFloat(ev.amount).toFixed(2)} € · ${getCleanDateStr(ev.date).split('-').reverse().map(Number).join('. ')}`,
+            duration: 9000,
+            action: { label: 'Priradiť', onClick: () => confirmPlannedEventMatch(ev.id, entry.id) }
+        });
+        return;
+    }
+
     showToast({
         type: 'success',
         title: existingId ? 'Transakcia upravená' : 'Transakcia uložená',
