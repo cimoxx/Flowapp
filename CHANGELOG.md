@@ -1,5 +1,9 @@
 # Flow changelog
 
+## v2.59.0 – Priradenie transakcie k naplánovanej udalosti
+
+- Keď uložíš novú transakciu, ktorá sedí na naplánovanú udalosť (rovnaký typ, podobná suma a dátum), Flow sa v oznámení opýta „Je to udalosť?“. Jedno klepnutie na Priradiť udalosť označí ako splnenú a prestane ju počítať medzi očakávané. Ak nič neurobíš, oznámenie zmizne a nič sa nezmení.
+
 ## v2.58.0 – Príjmy v rýchlych filtroch
 
 - V rýchlych filtroch na obrazovke Transakcie pribudli dlaždice príjmových kategórií (zelená suma s +). Po klepnutí sa zoznam prefiltruje na príjmy danej kategórie a ukážu sa jej podkategórie (Lukáš, Zdenka…). Dobropisy medzi ne nepatria.
