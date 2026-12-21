@@ -3310,3 +3310,22 @@ html { scroll-padding-top: 84px; }
 .quick-pick-income{border-color:rgba(16,185,129,.35);background:var(--accent-soft)}
 .quick-pick-title{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}
 .quick-pick-detail{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:700;color:var(--text-dim)}
+
+/* v2.60: hromadné označenie zobrazených transakcií ako zapísaných */
+.mark-all-btn {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.mark-all-btn:active { transform: scale(0.97); }
+.mark-all-btn.hidden { display: none; }
+:root[data-theme="dark"] .mark-all-btn, .dark .mark-all-btn { color: #34d399; }

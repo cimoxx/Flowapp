@@ -40,6 +40,48 @@ function resetCategoryFilter() {
     renderList();
 }
 
+// v2.60: hromadne označí všetky práve zobrazené (filtrom, kategóriou, vyhľadávaním) nové transakcie ako zapísané.
+function setProcessedBulk(ids, processed) {
+    const wanted = new Set(ids.map(String));
+    const now = new Date().toISOString();
+    let changed = 0;
+    db.forEach(item => {
+        if (!wanted.has(String(item.id)) || item.deleted || Boolean(item.processed) === processed) return;
+        item.processed = processed;
+        item.updatedAt = now;
+        item.version = (parseInt(item.version, 10) || 0) + 1;
+        syncQueue.push({ ...item, action: 'save' });
+        changed++;
+    });
+    if (!changed) return 0;
+    saveData(false);
+    renderList();
+    updateAnalytics();
+    updateBurnRateTab();
+    processSyncQueue();
+    return changed;
+}
+
+function markVisibleProcessed() {
+    const ids = Array.isArray(visibleUnprocessedIds) ? visibleUnprocessedIds.slice() : [];
+    const count = setProcessedBulk(ids, true);
+    if (!count) return;
+    showToast({
+        type: 'success',
+        title: count === 1 ? 'Označená 1 transakcia ako zapísaná' : `Označené ${count} transakcií ako zapísané`,
+        duration: 6000,
+        action: { label: 'Späť', onClick: () => setProcessedBulk(ids, false) }
+    });
+}
+
+function updateMarkAllButton() {
+    const btn = document.getElementById('mark-all-processed');
+    if (!btn) return;
+    const n = visibleUnprocessedIds.length;
+    btn.classList.toggle('hidden', n === 0);
+    btn.textContent = n === 1 ? '✓ Zapísať 1' : `✓ Zapísať všetky (${n})`;
+}
+
 function toggleProcessed(id) {
     const item = db.find(x => String(x.id) === String(id));
     if (!item) return;
@@ -703,6 +745,8 @@ function hideSwipeHintForever() {
     el.innerHTML = '';
 }
 
+let visibleUnprocessedIds = [];
+
 function renderList() {
     const list = document.getElementById('transaction-list');
     let currentFiltered = getFilteredData();
@@ -740,6 +784,8 @@ function renderList() {
         }
     }
 
+    visibleUnprocessedIds = currentFiltered.filter(d => !d.processed && !d.deleted).map(d => d.id);
+    updateMarkAllButton();
     updateTotals(currentFiltered);
     document.getElementById('clear-cat-filter').classList.toggle('hidden', !(activeCategoryFilter || window.activeSubFilter));
 

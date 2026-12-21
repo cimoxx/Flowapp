@@ -1,5 +1,9 @@
 # Flow changelog
 
+## v2.60.0 – Hromadné označenie ako zapísané
+
+- Nové tlačidlo „Zapísať všetky (N)“ pri filtroch na obrazovke Transakcie označí naraz všetky zobrazené nové transakcie ako zapísané. Rešpektuje mesiace, kategóriu, podkategóriu aj vyhľadávanie. Oznámenie ponúkne Späť.
+
 ## v2.59.0 – Priradenie transakcie k naplánovanej udalosti
 
 - Keď uložíš novú transakciu, ktorá sedí na naplánovanú udalosť (rovnaký typ, podobná suma a dátum), Flow sa v oznámení opýta „Je to udalosť?“. Jedno klepnutie na Priradiť udalosť označí ako splnenú a prestane ju počítať medzi očakávané. Ak nič neurobíš, oznámenie zmizne a nič sa nezmení.
