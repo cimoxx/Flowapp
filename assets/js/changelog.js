@@ -3,6 +3,13 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.60.0",
+    "title": "Hromadné označenie ako zapísané",
+    "items": [
+      "Nové tlačidlo „Zapísať všetky (N)“ pri filtroch na obrazovke Transakcie označí naraz všetky zobrazené nové transakcie ako zapísané. Rešpektuje mesiace, kategóriu, podkategóriu aj vyhľadávanie. Oznámenie ponúkne Späť."
+    ]
+  },
+  {
     "version": "2.59.0",
     "title": "Priradenie transakcie k naplánovanej udalosti",
     "items": [
