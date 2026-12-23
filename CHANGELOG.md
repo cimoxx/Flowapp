@@ -1,5 +1,9 @@
 # Flow changelog
 
+## v2.62.0 – Pripomienka udalostí na potvrdenie
+
+- V prehľade sa ukáže karta „Stalo sa to?“ pri naplánovaných udalostiach, ktorých dátum už uplynul a nie sú potvrdené. Ak sa našla zhodná transakcia, stačí jedno klepnutie na Priradiť. Inak sa klepnutím otvorí udalosť (priradiť, upraviť, zmazať). Kým udalosť nepotvrdíš, odhad ju ešte počíta ako budúci výdavok.
+
 ## v2.61.0 – Presnejšia predpoveď a kontrola sumy
 
 - Jednorazová špička vo výdavkoch (dovolenka, oprava auta) už nenafúkne odhad na ďalšie mesiace. Pri jednom výdavku 2 400 € v kategórii s obvyklými 150 € sa odhad na ďalší rok zvýšil o 40 %, teraz o 2 %. Sezónne výkyvy, ktoré sa opakujú v rovnakom mesiaci, ostávajú.

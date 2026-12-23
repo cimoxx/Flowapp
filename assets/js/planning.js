@@ -3570,6 +3570,27 @@ function findPlannedEventForTransaction(tx){
     return best;
 }
 
+// v2.62: čakajúce udalosti, ktorých dátum už uplynul, k nim najlepšia zhoda. Ukazuje sa v prehľade ako pripomienka.
+// Prechádza iba pár čakajúcich udalostí; zhody sa hľadajú len pre tie, ktoré sa naozaj zobrazia.
+const FLOW_EVENT_REMINDER_DAYS = 120;
+const FLOW_EVENT_REMINDER_MAX = 3;
+function getOverdueEventReminders(today = getTodayStr()) {
+    if (!Array.isArray(flowPlannedEvents) || !flowPlannedEvents.length) return [];
+    const limit = new Date(`${today}T12:00:00`);
+    limit.setDate(limit.getDate() - FLOW_EVENT_REMINDER_DAYS);
+    const oldest = getCleanDateStr(limit.toISOString());
+    return flowPlannedEvents
+        .filter(e => e && !e.deleted && !isPlannedEventCompleted(e))
+        .map(e => ({ event: e, date: getCleanDateStr(e.date) }))
+        .filter(x => x.date < today && x.date >= oldest)
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, FLOW_EVENT_REMINDER_MAX)
+        .map(x => {
+            const best = getPlannedEventCandidates(x.event)[0];
+            return { event: x.event, date: x.date, candidate: best && best.score >= FLOW_EVENT_SUGGEST_MIN_SCORE ? best.tx : null };
+        });
+}
+
 function openPlannedEventStatus(eventId){
     const item=flowPlannedEvents.find(e=>String(e.id)===String(eventId));
     if(!item) return;
@@ -3942,6 +3963,8 @@ function renderPlanningScreens() {
     if (planScreen && !planScreen.classList.contains('hidden')) renderAnnualPlanScreen();
     const recurringScreen = document.getElementById('screen-recurring');
     if (recurringScreen && !recurringScreen.classList.contains('hidden')) renderRecurringScreen();
+    // v2.62: pripomienka udalostí v prehľade sa prekreslí po každej zmene plánu (potvrdenie, úprava, zmazanie).
+    if (typeof window.refreshFinancialCockpitIfChanged === 'function') window.refreshFinancialCockpitIfChanged();
     if(window.lucide) lucide.createIcons();
 }
 

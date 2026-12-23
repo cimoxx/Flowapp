@@ -34,11 +34,26 @@
         const incomeLeft=breakdown&&Number.isFinite(Number(breakdown.incomeLeft))?Number(breakdown.incomeLeft):null;
         return {available,daily,sevenDay,days,status,breakdown,incomeLeft};
     }
+    // v2.62: pripomienka udalostí, ktorých dátum už uplynul a nie sú potvrdené. Odhad ich zatiaľ počíta ako budúci výdavok.
+    function eventReminderHtml(){
+        if(typeof getOverdueEventReminders!=='function')return '';
+        let items=[];
+        try{items=getOverdueEventReminders();}catch(_){return '';}
+        if(!items.length)return '';
+        const fmtDate=d=>String(d).split('-').reverse().map(Number).join('. ');
+        const rows=items.map(({event,date,candidate})=>{
+            const sign=event.type==='income'?'+':'−';
+            const amount=`${sign}${formatCurrency(Math.abs(Number(event.amount)||0))}`;
+            const match=candidate?`<button type="button" class="event-reminder-yes" onclick="confirmPlannedEventMatch('${esc(event.id)}','${esc(candidate.id)}',this)" aria-label="Priradiť udalosť ${esc(event.title)} k transakcii z ${esc(fmtDate(getCleanDateStr(candidate.date)))}">Priradiť k ${esc(fmtDate(getCleanDateStr(candidate.date)))}</button>`:'';
+            return `<div class="event-reminder-row"><button type="button" class="event-reminder-open" onclick="openPlannedEventStatus('${esc(event.id)}')"><span><b>${esc(event.title||'Udalosť')}</b><small>${esc(fmtDate(date))}${candidate?' · našla sa zhodná transakcia':' · zatiaľ bez zápisu'}</small></span><strong>${amount}</strong></button>${match}</div>`;
+        }).join('');
+        return `<section class="event-reminder" aria-label="Udalosti na potvrdenie"><div class="event-reminder-head"><i data-lucide="calendar-check"></i><div><strong>Stalo sa to?</strong><small>Tieto udalosti už mali byť. Kým ich nepotvrdíš, odhad ich ešte počíta.</small></div></div>${rows}</section>`;
+    }
     function renderFinancialCockpitNow(){
         const root=document.getElementById('financial-cockpit');
         if(!root||typeof getBudgetDataset!=='function')return;
         if(!Array.isArray(selectedMonths)||selectedMonths.length!==1){
-            root.innerHTML=`<section class="cockpit-shell cockpit-empty"><div class="cockpit-empty-icon"><i data-lucide="layout-dashboard"></i></div><div><strong>Prehľad mesiaca</strong><span>Vyber jeden mesiac pre finančný súhrn.</span></div></section>`;
+            root.innerHTML=eventReminderHtml()+`<section class="cockpit-shell cockpit-empty"><div class="cockpit-empty-icon"><i data-lucide="layout-dashboard"></i></div><div><strong>Prehľad mesiaca</strong><span>Vyber jeden mesiac pre finančný súhrn.</span></div></section>`;
             if(window.lucide)lucide.createIcons(); return;
         }
         const data=getBudgetDataset(), meta=getPeriodMeta(data.year,data.month);
@@ -47,7 +62,7 @@
         const progressWidth=Math.max(0,Math.min(100,budgetUsage));
         const safe=buildSafeToSpend(data,meta);
         const primaryLabel=meta.isCurrent?'Očakávaný zostatok':'Odhadovaný zostatok';
-        root.innerHTML=`<section class="cockpit-shell cockpit-simple" aria-label="Finančný prehľad pre ${esc(meta.label)}">
+        root.innerHTML=eventReminderHtml()+`<section class="cockpit-shell cockpit-simple" aria-label="Finančný prehľad pre ${esc(meta.label)}">
           <div class="cockpit-simple-head"><div><div class="cockpit-eyebrow"><i data-lucide="layout-dashboard"></i>${meta.isCurrent?'Tento mesiac':'Vybraný mesiac'}</div><h2>${esc(meta.label)}</h2></div><button type="button" class="cockpit-budget-link" onclick="showScreen('budget')">Rozpočet <i data-lucide="arrow-up-right"></i></button></div>
           <div class="cockpit-hero ${signedClass(projectedBalance)}"><span>${primaryLabel}</span><strong>${formatCurrency(projectedBalance)}</strong><small>očakávaný príjem mínus odhad výdavkov</small></div>
           <div class="cockpit-glance cockpit-glance-two">
@@ -110,6 +125,7 @@
     function refreshFinancialCockpitIfChanged(){
         if(cockpitSignature()!==lastCockpitSignature)renderFinancialCockpit();
     }
+    window.flowEventReminderHtml=eventReminderHtml;
     window.renderFinancialCockpit=renderFinancialCockpit;
     window.refreshFinancialCockpitIfChanged=refreshFinancialCockpitIfChanged;
     document.addEventListener('click',e=>{if(e.target.closest('#filter-months-container'))setTimeout(renderFinancialCockpit,0);});

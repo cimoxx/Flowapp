@@ -3329,3 +3329,19 @@ html { scroll-padding-top: 84px; }
 .mark-all-btn:active { transform: scale(0.97); }
 .mark-all-btn.hidden { display: none; }
 :root[data-theme="dark"] .mark-all-btn, .dark .mark-all-btn { color: #34d399; }
+
+/* v2.62: pripomienka neprepárovaných udalostí v prehľade */
+.event-reminder { margin-bottom: 10px; padding: 12px; border-radius: 18px; border: 1px solid rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.10); }
+.event-reminder-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; color: #b45309; }
+.event-reminder-head i, .event-reminder-head svg { width: 20px; height: 20px; flex: none; }
+.event-reminder-head strong { display: block; font-size: 14px; font-weight: 900; }
+.event-reminder-head small { display: block; font-size: 11px; font-weight: 600; opacity: 0.85; }
+.event-reminder-row { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+.event-reminder-open { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; width: 100%; padding: 6px 2px; text-align: left; background: transparent; border: 0; color: inherit; cursor: pointer; }
+.event-reminder-open b { display: block; font-size: 13px; font-weight: 800; }
+.event-reminder-open small { display: block; font-size: 11px; font-weight: 600; opacity: 0.7; }
+.event-reminder-open strong { font-size: 13px; font-weight: 900; white-space: nowrap; }
+.event-reminder-yes { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.14); color: #059669; font-size: 12px; font-weight: 800; cursor: pointer; }
+.event-reminder-yes:active, .event-reminder-open:active { transform: scale(0.98); }
+:root[data-theme="dark"] .event-reminder-head { color: #fbbf24; }
+:root[data-theme="dark"] .event-reminder-yes { color: #34d399; }
