@@ -62,8 +62,17 @@ function setProcessedBulk(ids, processed) {
     return changed;
 }
 
+// v2.63: pri viac než jednej transakcii sa pred hromadným označením opýta, aby sa nezapísalo všetko omylom.
+function buildBulkConfirmText(n) {
+    const noun = n >= 5 ? 'transakcií' : 'transakcie';
+    const scope = (document.getElementById('balance-label')?.textContent || '').trim();
+    return `Označiť ${n} ${noun} ako zapísané?${scope ? `\n\nZobrazené: ${scope}` : ''}\n\nVrátiť sa to dá tlačidlom Späť.`;
+}
+
 function markVisibleProcessed() {
     const ids = Array.isArray(visibleUnprocessedIds) ? visibleUnprocessedIds.slice() : [];
+    if (ids.length === 0) return;
+    if (ids.length > 1 && !confirm(buildBulkConfirmText(ids.length))) return;
     const count = setProcessedBulk(ids, true);
     if (!count) return;
     showToast({
@@ -79,7 +88,8 @@ function updateMarkAllButton() {
     if (!btn) return;
     const n = visibleUnprocessedIds.length;
     btn.classList.toggle('hidden', n === 0);
-    btn.textContent = n === 1 ? '✓ Zapísať 1' : `✓ Zapísať všetky (${n})`;
+    btn.textContent = `✓ Zapísať (${n})`;
+    btn.setAttribute('aria-label', n === 1 ? 'Označiť 1 zobrazenú transakciu ako zapísanú' : `Označiť ${n} zobrazených transakcií ako zapísané`);
 }
 
 function toggleProcessed(id) {

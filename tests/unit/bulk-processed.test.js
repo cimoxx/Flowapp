@@ -46,7 +46,7 @@ test('zmazané a neexistujúce ID sa preskočia, prázdny výber nič neukladá 
 test('tlačidlo: počet v texte, skryté keď nie je čo označiť', () => {
     const app = setup([]);
     app.run(`
-      globalThis.__btn = { hidden: null, text: '', classList: { toggle: (c, on) => { __btn.hidden = on; } }, set textContent(v) { __btn.text = v; } };
+      globalThis.__btn = { hidden: null, text: '', setAttribute() {}, classList: { toggle: (c, on) => { __btn.hidden = on; } }, set textContent(v) { __btn.text = v; } };
       document.getElementById = () => __btn;
       visibleUnprocessedIds = ['A', 'B', 'C']; updateMarkAllButton();
     `);
@@ -54,4 +54,24 @@ test('tlačidlo: počet v texte, skryté keď nie je čo označiť', () => {
     assert.match(app.run('__btn.text'), /\(3\)/);
     app.run(`visibleUnprocessedIds = []; updateMarkAllButton()`);
     assert.equal(app.run('__btn.hidden'), true);
+});
+
+test('pred hromadným označením sa opýta; po zamietnutí sa nič nezmení', () => {
+    const app = setup([tx('A'), tx('B'), tx('C')]);
+    app.run(`globalThis.__asked = []; confirm = msg => { __asked.push(msg); return false; }; visibleUnprocessedIds = ['A', 'B', 'C']; markVisibleProcessed()`);
+    assert.equal(app.run('__asked.length'), 1);
+    assert.match(app.run('__asked[0]'), /Označiť 3 transakcie ako zapísané/);
+    assert.deepEqual(J(app.run('db')).map(t => t.processed), [false, false, false]);
+    assert.equal(app.run('__saves'), 0);
+    app.run(`confirm = () => true; markVisibleProcessed()`);
+    assert.deepEqual(J(app.run('db')).map(t => t.processed), [true, true, true]);
+});
+
+test('jedna transakcia sa označí bez otázky, päť a viac používa správny tvar slova', () => {
+    const app = setup([tx('A')]);
+    app.run(`globalThis.__asked = 0; confirm = () => { __asked++; return true; }; visibleUnprocessedIds = ['A']; markVisibleProcessed()`);
+    assert.equal(app.run('__asked'), 0);
+    assert.equal(app.run('db[0].processed'), true);
+    assert.match(app.run('buildBulkConfirmText(7)'), /7 transakcií/);
+    assert.match(app.run('buildBulkConfirmText(2)'), /2 transakcie/);
 });
