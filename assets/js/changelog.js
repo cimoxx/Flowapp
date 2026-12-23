@@ -3,6 +3,15 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.61.0",
+    "title": "Presnejšia predpoveď a kontrola sumy",
+    "items": [
+      "Jednorazová špička vo výdavkoch (dovolenka, oprava auta) už nenafúkne odhad na ďalšie mesiace. Pri jednom výdavku 2 400 € v kategórii s obvyklými 150 € sa odhad na ďalší rok zvýšil o 40 %, teraz o 2 %. Sezónne výkyvy, ktoré sa opakujú v rovnakom mesiaci, ostávajú.",
+      "Transakcia s nulovou, zápornou alebo prázdnou sumou sa už neuloží.",
+      "Príjmová kategória sa už nezobrazuje medzi výdavkovými kategóriami plánu, ak sa volá Príjmy."
+    ]
+  },
+  {
     "version": "2.60.0",
     "title": "Hromadné označenie ako zapísané",
     "items": [

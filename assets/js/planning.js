@@ -526,7 +526,26 @@ function getHistoricalCategorySpend(category, targetYear, targetMonth) {
         const value = Math.max(0, getIndexedCategoryValue(y, m, category, 'variableExpense'));   // v2.57: dobropis nezíska zápornú históriu
         rows.push({ year:y, month:m, value });
     });
+    dampenOneOffSpikes(rows);
     rows.sort((a,b) => monthStart(b.year,b.month) - monthStart(a.year,a.month));
+    return rows;
+}
+
+// Jednorazová špička (dovolenka, oprava auta) sa zníži na horný okraj bežných mesiacov, aby nenafúkla odhad
+// na ďalší rok. Ak sa kategória v rovnakom kalendárnom mesiaci zvýši aj v inom roku, je to sezónnosť a ostáva.
+function dampenOneOffSpikes(rows) {
+    const positives = rows.map(r => r.value).filter(v => v > 0);
+    if (positives.length < 12) return rows;
+    const med = median(positives);
+    const mad = median(positives.map(v => Math.abs(v - med)));
+    const scale = Math.max(mad * 1.4826, med * 0.25);
+    const cap = med + 4 * scale;
+    const elevated = med + 2 * scale;
+    rows.forEach(r => {
+        if (r.value <= cap) return;
+        const recurs = rows.some(o => o !== r && o.month === r.month && o.year !== r.year && o.value > elevated);
+        if (!recurs) r.spikeOriginal = r.value, r.value = cap;
+    });
     return rows;
 }
 
@@ -1754,7 +1773,7 @@ function combineForecastSigmas(sigmas) {
 
 function getAnnualPlan(year) {
     const result = [];
-    const expenseCategories = categories.filter(c => c.id !== 'Prijem');
+    const expenseCategories = categories.filter(c => !isIncomeCategoryLabel(c.id));
 
     for (let month = 0; month < 12; month++) {
         const key = getMonthKey(year, month);
@@ -2342,7 +2361,7 @@ function runChampionBacktest(options = {}) {
     const total = makeAcc();
     const rows = [];
 
-    categories.filter(c => c.id !== 'Prijem').forEach(cat => {
+    categories.filter(c => !isIncomeCategoryLabel(c.id)).forEach(cat => {
         const chron = rowsChronological(getHistoricalCategorySpend(cat.id, now.getFullYear(), now.getMonth()));
         if (chron.length < minHistory + 6) return;
 
@@ -2441,7 +2460,7 @@ async function buildForecastArchiveBackfill(onProgress = null) {
     const historicalYears = getHistoricalDataYears();
     const startYear = historicalYears.length ? Math.min(...historicalYears) : now.getFullYear();
     const rows = [];
-    const expenseCategories = categories.filter(c => c.id !== 'Prijem');
+    const expenseCategories = categories.filter(c => !isIncomeCategoryLabel(c.id));
     const existing = new Set(flowForecastArchive.filter(r => String(r.backtest || '') === 'walk-forward').map(r => `${r.targetMonth}|${r.category}|${r.modelVersion}`));
     const periods=[];
     for(let y=startYear;y<=now.getFullYear();y++){

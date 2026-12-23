@@ -209,7 +209,7 @@ function getBudgetDataset() {
     const refundOf = id => refundsForMonth.filter(item => item.category === id)
         .reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
 
-    const expenseCategories = categories.filter(c => c.id !== 'Prijem');
+    const expenseCategories = categories.filter(c => !isIncomeCategoryLabel(c.id));
 
     const categoryRows = expenseCategories.map(cat => {
         const spent = round2(

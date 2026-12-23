@@ -290,6 +290,13 @@ function openModal(id = null) {
 function handleSave(e) {
     e.preventDefault();
 
+    // v2.61: nulová, záporná alebo prázdna suma by pokazila znamienka a súčty, preto sa neuloží.
+    const enteredAmount = parseFloat(document.getElementById('f-amount').value);
+    if (!(enteredAmount > 0)) {
+        showToast({ type: 'warning', title: 'Zadaj sumu väčšiu ako 0', text: 'Typ (výdavok alebo príjem) určuje znamienko.' });
+        return;
+    }
+
     const existingId = document.getElementById('entry-id').value;
     const id = existingId || ('ID-' + Date.now());
 

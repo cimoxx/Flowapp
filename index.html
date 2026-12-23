@@ -347,7 +347,7 @@
             <input type="submit" id="save-trigger" class="hidden">
             <input type="hidden" id="entry-id">
 
-            <input type="number" id="f-amount" inputmode="decimal" step="0.01" placeholder="0.00" class="w-full text-center text-4xl font-extrabold py-1 outline-none border-none bg-transparent !p-0" required>
+            <input type="number" id="f-amount" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" class="w-full text-center text-4xl font-extrabold py-1 outline-none border-none bg-transparent !p-0" required>
 
             <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
                 <button type="button" id="t-ex" onclick="setType('expense')" class="flex-1 py-2 rounded-lg text-[10px] font-black">VÝDAVOK</button>

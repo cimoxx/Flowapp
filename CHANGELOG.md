@@ -1,5 +1,11 @@
 # Flow changelog
 
+## v2.61.0 – Presnejšia predpoveď a kontrola sumy
+
+- Jednorazová špička vo výdavkoch (dovolenka, oprava auta) už nenafúkne odhad na ďalšie mesiace. Pri jednom výdavku 2 400 € v kategórii s obvyklými 150 € sa odhad na ďalší rok zvýšil o 40 %, teraz o 2 %. Sezónne výkyvy, ktoré sa opakujú v rovnakom mesiaci, ostávajú.
+- Transakcia s nulovou, zápornou alebo prázdnou sumou sa už neuloží.
+- Príjmová kategória sa už nezobrazuje medzi výdavkovými kategóriami plánu, ak sa volá Príjmy.
+
 ## v2.60.0 – Hromadné označenie ako zapísané
 
 - Nové tlačidlo „Zapísať všetky (N)“ pri filtroch na obrazovke Transakcie označí naraz všetky zobrazené nové transakcie ako zapísané. Rešpektuje mesiace, kategóriu, podkategóriu aj vyhľadávanie. Oznámenie ponúkne Späť.
