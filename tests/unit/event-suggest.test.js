@@ -57,3 +57,21 @@ test('handleSave: nová transakcia zhodná s udalosťou ukáže toast s akciou �
     app.run(`__vals['entry-id'] = db[0].id; handleSave({ preventDefault() {} })`);
     assert.equal(app.run('__toasts[1].action'), undefined);
 });
+
+test('handleSave: nulová, záporná a prázdna suma sa neuloží', () => {
+    for (const amount of ['0', '-5', '']) {
+        const app = createApp({ now: NOW });
+        app.setData({ categories: CATEGORIES, transactions: [] });
+        app.run(`
+          globalThis.__toasts = [];
+          showToast = t => globalThis.__toasts.push(t);
+          closeModal = renderList = updateAnalytics = updateBurnRateTab = processSyncQueue = processRecurringPayments = saveData = () => {};
+          selectedCat = 'Strava'; selectedSub = ''; curType = 'expense';
+          const vals = { 'entry-id': '', 'f-date': '2026-10-22', 'f-amount': ${JSON.stringify(amount)}, 'f-note': '', 'f-recurring': { checked: false }, 'f-frequency': { value: 'monthly' } };
+          document.getElementById = id => (typeof vals[id] === 'object' ? vals[id] : { value: vals[id] });
+        `);
+        app.run(`handleSave({ preventDefault() {} })`);
+        assert.equal(app.run('db.length'), 0, `suma "${amount}"`);
+        assert.match(app.run('__toasts[0].title'), /väčšiu ako 0/);
+    }
+});

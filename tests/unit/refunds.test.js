@@ -100,3 +100,10 @@ test('rýchle filtre: príjmové kategórie majú vlastné dlaždice a dobropis 
     app.run(`renderSummary({}, db, {})`);
     assert.match(app.run('globalThis.__chips'), /Lukáš[\s\S]*\+2000\.00 €/);
 });
+
+test('príjmová kategória (Príjmy aj Prijem) nie je riadkom výdavkového plánu', () => {
+    const app = appOf([purchase(), salary()]);
+    const rows = J(app.run('getAnnualPlan(2026)'))[9].categoryRows.map(r => r.category);
+    assert.ok(rows.includes('Strava'));
+    assert.ok(!rows.includes('Príjmy'), rows.join(','));
+});

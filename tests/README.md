@@ -26,6 +26,7 @@ Vyžaduje Node 22 alebo novší.
 | `refunds.test.js` | dobropis: príjem v inej kategórii než Príjmy znižuje výdavky, nepočíta sa ako príjem |
 | `event-suggest.test.js` | po uložení novej transakcie návrh priradenia k naplánovanej udalosti |
 | `bulk-processed.test.js` | hromadné označenie zobrazených transakcií ako zapísaných, Späť, tlačidlo |
+| `event-reminder.test.js` | pripomienka udalostí po dátume: výber, limity, zhoda, escapovanie |
 
 `harness.js` načíta skripty appky, `gas-harness.js` načíta Apps Script do simulovaného Google Sheets
 (vrátane správania, ktoré mení text `2026-09` na dátum) a prepojí ho s appkou, `helpers.js` obsahuje syntetickú domácnosť

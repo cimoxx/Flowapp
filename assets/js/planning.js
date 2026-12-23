@@ -526,7 +526,26 @@ function getHistoricalCategorySpend(category, targetYear, targetMonth) {
         const value = Math.max(0, getIndexedCategoryValue(y, m, category, 'variableExpense'));   // v2.57: dobropis nezíska zápornú históriu
         rows.push({ year:y, month:m, value });
     });
+    dampenOneOffSpikes(rows);
     rows.sort((a,b) => monthStart(b.year,b.month) - monthStart(a.year,a.month));
+    return rows;
+}
+
+// Jednorazová špička (dovolenka, oprava auta) sa zníži na horný okraj bežných mesiacov, aby nenafúkla odhad
+// na ďalší rok. Ak sa kategória v rovnakom kalendárnom mesiaci zvýši aj v inom roku, je to sezónnosť a ostáva.
+function dampenOneOffSpikes(rows) {
+    const positives = rows.map(r => r.value).filter(v => v > 0);
+    if (positives.length < 12) return rows;
+    const med = median(positives);
+    const mad = median(positives.map(v => Math.abs(v - med)));
+    const scale = Math.max(mad * 1.4826, med * 0.25);
+    const cap = med + 4 * scale;
+    const elevated = med + 2 * scale;
+    rows.forEach(r => {
+        if (r.value <= cap) return;
+        const recurs = rows.some(o => o !== r && o.month === r.month && o.year !== r.year && o.value > elevated);
+        if (!recurs) r.spikeOriginal = r.value, r.value = cap;
+    });
     return rows;
 }
 
@@ -1754,7 +1773,7 @@ function combineForecastSigmas(sigmas) {
 
 function getAnnualPlan(year) {
     const result = [];
-    const expenseCategories = categories.filter(c => c.id !== 'Prijem');
+    const expenseCategories = categories.filter(c => !isIncomeCategoryLabel(c.id));
 
     for (let month = 0; month < 12; month++) {
         const key = getMonthKey(year, month);
@@ -2342,7 +2361,7 @@ function runChampionBacktest(options = {}) {
     const total = makeAcc();
     const rows = [];
 
-    categories.filter(c => c.id !== 'Prijem').forEach(cat => {
+    categories.filter(c => !isIncomeCategoryLabel(c.id)).forEach(cat => {
         const chron = rowsChronological(getHistoricalCategorySpend(cat.id, now.getFullYear(), now.getMonth()));
         if (chron.length < minHistory + 6) return;
 
@@ -2441,7 +2460,7 @@ async function buildForecastArchiveBackfill(onProgress = null) {
     const historicalYears = getHistoricalDataYears();
     const startYear = historicalYears.length ? Math.min(...historicalYears) : now.getFullYear();
     const rows = [];
-    const expenseCategories = categories.filter(c => c.id !== 'Prijem');
+    const expenseCategories = categories.filter(c => !isIncomeCategoryLabel(c.id));
     const existing = new Set(flowForecastArchive.filter(r => String(r.backtest || '') === 'walk-forward').map(r => `${r.targetMonth}|${r.category}|${r.modelVersion}`));
     const periods=[];
     for(let y=startYear;y<=now.getFullYear();y++){
@@ -3551,6 +3570,27 @@ function findPlannedEventForTransaction(tx){
     return best;
 }
 
+// v2.62: čakajúce udalosti, ktorých dátum už uplynul, k nim najlepšia zhoda. Ukazuje sa v prehľade ako pripomienka.
+// Prechádza iba pár čakajúcich udalostí; zhody sa hľadajú len pre tie, ktoré sa naozaj zobrazia.
+const FLOW_EVENT_REMINDER_DAYS = 120;
+const FLOW_EVENT_REMINDER_MAX = 3;
+function getOverdueEventReminders(today = getTodayStr()) {
+    if (!Array.isArray(flowPlannedEvents) || !flowPlannedEvents.length) return [];
+    const limit = new Date(`${today}T12:00:00`);
+    limit.setDate(limit.getDate() - FLOW_EVENT_REMINDER_DAYS);
+    const oldest = getCleanDateStr(limit.toISOString());
+    return flowPlannedEvents
+        .filter(e => e && !e.deleted && !isPlannedEventCompleted(e))
+        .map(e => ({ event: e, date: getCleanDateStr(e.date) }))
+        .filter(x => x.date < today && x.date >= oldest)
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, FLOW_EVENT_REMINDER_MAX)
+        .map(x => {
+            const best = getPlannedEventCandidates(x.event)[0];
+            return { event: x.event, date: x.date, candidate: best && best.score >= FLOW_EVENT_SUGGEST_MIN_SCORE ? best.tx : null };
+        });
+}
+
 function openPlannedEventStatus(eventId){
     const item=flowPlannedEvents.find(e=>String(e.id)===String(eventId));
     if(!item) return;
@@ -3923,6 +3963,8 @@ function renderPlanningScreens() {
     if (planScreen && !planScreen.classList.contains('hidden')) renderAnnualPlanScreen();
     const recurringScreen = document.getElementById('screen-recurring');
     if (recurringScreen && !recurringScreen.classList.contains('hidden')) renderRecurringScreen();
+    // v2.62: pripomienka udalostí v prehľade sa prekreslí po každej zmene plánu (potvrdenie, úprava, zmazanie).
+    if (typeof window.refreshFinancialCockpitIfChanged === 'function') window.refreshFinancialCockpitIfChanged();
     if(window.lucide) lucide.createIcons();
 }
 

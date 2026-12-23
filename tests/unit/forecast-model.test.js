@@ -55,3 +55,24 @@ test('pre stabilnú kategóriu je odhad v ročnom pláne blízko obvyklej sumy',
         assert.ok(row.forecast > 420 && row.forecast < 600, `Strava ${month + 1}. mesiac: ${row.forecast}`);
     }
 });
+
+test('jednorazová špička v histórii nenafúkne odhad na ďalšie mesiace (dovolenka 2 400 €)', () => {
+    const { appWith } = require('../helpers');
+    const spike = [{ id: 'SP1', date: '2026-08-10', amount: 2400, type: 'expense', category: 'Doprava', sub: 'Tankovanie', note: 'Dovolenka', processed: true, version: 1 }];
+    const budget = (app, y, m) => JSON.parse(JSON.stringify(app.run(`getAnnualPlan(${y})`)))[m].categoryRows.find(r => r.category === 'Doprava').budget;
+    const clean = appWith({}), dirty = appWith({ extra: spike });
+    for (const [y, m] of [[2026, 10], [2026, 11], [2027, 2]]) {
+        const c = budget(clean, y, m), d = budget(dirty, y, m);
+        assert.ok(d < c * 1.10, `${y}-${m + 1}: so špičkou ${d} vs bez ${c}`);
+    }
+});
+
+test('opakujúca sa sezónna špička (rovnaký mesiac v rôznych rokoch) sa nezráža', () => {
+    const { appWith } = require('../helpers');
+    const app = appWith({ months: 60, seasonal: { Darčeky: { 11: 4 } } });
+    const rows = JSON.parse(JSON.stringify(app.run(`getHistoricalCategorySpend('Darčeky', 2026, 9)`)));
+    const dec = rows.filter(r => r.month === 11).map(r => r.value);
+    const other = rows.filter(r => r.month !== 11 && r.value > 0).map(r => r.value);
+    const avgOther = other.reduce((a, b) => a + b, 0) / other.length;
+    assert.ok(dec.length >= 3 && dec.every(v => v > avgOther * 2.5), `december ${dec.join(', ')} vs ${avgOther}`);
+});
