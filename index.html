@@ -65,16 +65,16 @@
                     <select id="filter-year" onchange="renderList(); updateBudgetScreen();" class="w-full md:w-[104px] text-[12px] p-2 outline-none h-[40px]"></select>
                 </div>
 
-                <div class="toolbar-row flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 px-1">
-                    <div id="ui-toggle" class="toggle-container" onclick="toggleStatusFilter()">
-                        <div class="toggle-slider"></div>
-                        <div id="opt-unprocessed" class="toggle-option active">Nové</div>
-                        <div id="opt-all" class="toggle-option">Všetky</div>
+                <div class="toolbar-row flex flex-col gap-2 px-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <div id="ui-toggle" class="toggle-container" onclick="toggleStatusFilter()">
+                            <div class="toggle-slider"></div>
+                            <div id="opt-unprocessed" class="toggle-option active">Nové</div>
+                            <div id="opt-all" class="toggle-option">Všetky</div>
+                        </div>
+                        <button id="mark-all-processed" type="button" onclick="markVisibleProcessed()" class="hidden mark-all-btn shrink-0"></button>
                     </div>
-                    <div class="flex items-center justify-between sm:justify-end gap-3">
-                        <button id="clear-cat-filter" onclick="resetCategoryFilter()" class="hidden text-[11px] font-extrabold text-amber-500 uppercase tracking-wider text-left sm:text-right">Zrušiť filter X</button>
-                        <button id="mark-all-processed" type="button" onclick="markVisibleProcessed()" class="hidden ml-auto mark-all-btn"></button>
-                    </div>
+                    <button id="clear-cat-filter" onclick="resetCategoryFilter()" class="hidden self-start text-[11px] font-extrabold text-amber-500 uppercase tracking-wider text-left">Zrušiť filter X</button>
                 </div>
 
                 <div class="search-wrap">

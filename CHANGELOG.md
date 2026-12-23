@@ -1,5 +1,9 @@
 # Flow changelog
 
+## v2.63.0 – Hromadné zapísanie: lepšie miesto a otázka
+
+- Tlačidlo „Zapísať (N)“ je teraz v riadku Nové/Všetky vpravo, kde ho nájdeš hneď pri filtri. Pred označením viacerých transakcií sa Flow opýta, koľko transakcií a ktoré obdobie sa označí. Jedna transakcia sa označí bez otázky a oznámenie ponúka Späť.
+
 ## v2.62.0 – Pripomienka udalostí na potvrdenie
 
 - V prehľade sa ukáže karta „Stalo sa to?“ pri naplánovaných udalostiach, ktorých dátum už uplynul a nie sú potvrdené. Ak sa našla zhodná transakcia, stačí jedno klepnutie na Priradiť. Inak sa klepnutím otvorí udalosť (priradiť, upraviť, zmazať). Kým udalosť nepotvrdíš, odhad ju ešte počíta ako budúci výdavok.

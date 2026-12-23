@@ -3,6 +3,13 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.63.0",
+    "title": "Hromadné zapísanie: lepšie miesto a otázka",
+    "items": [
+      "Tlačidlo „Zapísať (N)“ je teraz v riadku Nové/Všetky vpravo, kde ho nájdeš hneď pri filtri. Pred označením viacerých transakcií sa Flow opýta, koľko transakcií a ktoré obdobie sa označí. Jedna transakcia sa označí bez otázky a oznámenie ponúka Späť."
+    ]
+  },
+  {
     "version": "2.62.0",
     "title": "Pripomienka udalostí na potvrdenie",
     "items": [
