@@ -1,5 +1,10 @@
 # Flow changelog
 
+## v2.65.0 – Ročný prehľad výdavkov po kategóriách
+
+- Karta „Kam idú peniaze“ má prepínač Mesiac / Rok. Ročný pohľad je tabuľka kategória × mesiac: vidíš, v ktorej kategórii sa v ktorom mesiaci koľko minulo. Zatvorené mesiace sú skutočnosť, aktuálny a budúce mesiace odhad (šrafované). Tmavšia bunka znamená viac v rámci kategórie, najvyšší mesiac je orámovaný, vpravo od názvu je ročný súčet a dole súčty mesiacov.
+- Klepnutím na sumu sa pod kartou ukážu transakcie tej kategórie v danom mesiaci, klepnutím na názov za celý rok. Zvolený pohľad si appka pamätá.
+
 ## v2.64.0 – Karta Kam idú peniaze
 
 - V Prehľade pribudla karta „Kam idú peniaze“: pre každú kategóriu jeden pruh s tým, čo sa už minulo, odhadom do konca mesiaca (šrafovaný dosah) a značkou rozpočtu. Pruhy majú spoločnú mierku, takže sa dajú porovnať. Pri riziku prekročenia sa pruh sfarbí a pridá sa text. Klepnutím na kategóriu sa pod kartou ukážu jej transakcie. Vidno 6 najväčších, ostatné sa rozbalia.

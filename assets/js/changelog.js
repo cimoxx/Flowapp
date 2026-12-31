@@ -3,6 +3,14 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.65.0",
+    "title": "Ročný prehľad výdavkov po kategóriách",
+    "items": [
+      "Karta „Kam idú peniaze“ má prepínač Mesiac / Rok. Ročný pohľad je tabuľka kategória × mesiac: vidíš, v ktorej kategórii sa v ktorom mesiaci koľko minulo. Zatvorené mesiace sú skutočnosť, aktuálny a budúce mesiace odhad (šrafované). Tmavšia bunka znamená viac v rámci kategórie, najvyšší mesiac je orámovaný, vpravo od názvu je ročný súčet a dole súčty mesiacov.",
+      "Klepnutím na sumu sa pod kartou ukážu transakcie tej kategórie v danom mesiaci, klepnutím na názov za celý rok. Zvolený pohľad si appka pamätá."
+    ]
+  },
+  {
     "version": "2.64.0",
     "title": "Karta Kam idú peniaze",
     "items": [

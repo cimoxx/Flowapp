@@ -3393,3 +3393,33 @@ html { scroll-padding-top: 84px; }
     :root:not([data-theme="light"]) .event-reminder-head { color: #fbbf24; }
     :root:not([data-theme="light"]) .event-reminder-yes, :root:not([data-theme="light"]) .mark-all-btn { color: #34d399; }
 }
+
+/* v2.65: ročný pohľad karty Kam idú peniaze (kategória × mesiac) */
+.catv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.catv-seg { display: inline-flex; flex: none; padding: 3px; border-radius: 999px; background: rgba(100,116,139,.14); }
+.catv-seg button { min-height: 36px; min-width: 64px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted, #64748b); font-size: 12px; font-weight: 800; cursor: pointer; }
+.catv-seg button[aria-pressed="true"] { background: #10b981; color: #fff; }
+.catv-empty { margin: 12px 0 2px; font-size: 13px; font-weight: 600; color: var(--text-muted, #64748b); }
+.catv-scroll { margin: 8px -6px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.catv-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+.catv-table th, .catv-table td { padding: 0; text-align: right; white-space: nowrap; }
+.catv-table thead th { padding: 6px 2px; min-width: 46px; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted, #64748b); }
+.catv-table thead th.is-selected { color: var(--text-main); box-shadow: inset 0 -2px 0 #10b981; }
+.catv-table thead th.is-current { color: #059669; }
+.catv-corner, .catv-rowhead { position: sticky; left: 0; z-index: 2; background: var(--bg-card); text-align: left !important; min-width: 104px; max-width: 104px; }
+.catv-corner { padding-left: 6px !important; }
+.catv-rowhead button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: var(--text-main); font-size: 12px; font-weight: 800; text-align: left; cursor: pointer; }
+.catv-rowhead button span { overflow: hidden; text-overflow: ellipsis; }
+.catv-rowhead button i, .catv-rowhead button svg { width: 14px; height: 14px; flex: none; opacity: .7; }
+tfoot .catv-rowhead { padding: 0 6px !important; font-size: 12px; font-weight: 900; color: var(--text-main); }
+.catv-totalcol { position: sticky; left: 104px; z-index: 2; background: var(--bg-card); min-width: 52px; padding: 0 8px 0 4px !important; font-weight: 900; color: var(--text-main); box-shadow: 1px 0 0 var(--border); }
+.catv-cell { padding: 2px !important; }
+.catv-cell button { display: block; width: 100%; min-width: 42px; min-height: 40px; border: 0; border-radius: 8px; background: rgba(16,185,129,calc(.07 + var(--t) * .5)); color: var(--text-main); font: inherit; font-weight: 700; cursor: pointer; }
+.catv-cell.is-est button { background: repeating-linear-gradient(135deg, rgba(16,185,129,calc(.08 + var(--t) * .45)) 0 4px, rgba(16,185,129,calc(.02 + var(--t) * .12)) 4px 8px); font-style: italic; }
+.catv-cell.is-empty button { background: transparent; color: var(--text-muted, #64748b); font-weight: 600; }
+.catv-cell.is-peak button { font-weight: 900; box-shadow: inset 0 0 0 1.5px #059669; }
+.catv-cell button:active { transform: scale(.96); }
+.catv-foot { padding: 8px 4px !important; font-weight: 900; color: var(--text-main); border-top: 1px solid var(--border); }
+.catv-foot.is-est { font-style: italic; }
+tfoot .catv-totalcol, tfoot .catv-rowhead { border-top: 1px solid var(--border); }
+.catv-note { margin: 10px 0 0; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--text-muted, #64748b); }

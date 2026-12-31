@@ -81,8 +81,100 @@
         const legend=showForecast
             ?`<div class="catv-legend" aria-hidden="true"><span><i class="catv-key spent"></i>minuté</span><span><i class="catv-key forecast"></i>odhad do konca</span>${rows.some(r=>r.budget>0)?'<span><i class="catv-key budget"></i>rozpočet</span>':''}</div>`
             :'';
-        return `<section class="catv-card" aria-label="Výdavky podľa kategórií"><div class="catv-head"><div><span class="cockpit-eyebrow"><i data-lucide="pie-chart"></i>${esc(meta.label)}</span><h3>Kam idú peniaze</h3></div></div>${legend}<div class="catv-list">${first}</div>${more}</section>`;
+        return `<section class="catv-card" aria-label="Výdavky podľa kategórií">${catCardHead(esc(meta.label))}${legend}<div class="catv-list">${first}</div>${more}</section>`;
     }
+    // v2.65: ročný pohľad. Tabuľka kategória × mesiac, intenzita farby je v rámci riadku (kedy sa v kategórii míňa najviac).
+    function catCardMode(){
+        try{return localStorage.getItem('flow_catcard_mode')==='year'?'year':'month';}catch(_){return 'month';}
+    }
+    function catCardHead(eyebrow){
+        const mode=catCardMode();
+        return `<div class="catv-head"><div><span class="cockpit-eyebrow"><i data-lucide="pie-chart"></i>${eyebrow}</span><h3>Kam idú peniaze</h3></div>
+          <div class="catv-seg" role="group" aria-label="Obdobie karty"><button type="button" aria-pressed="${mode==='month'}" onclick="flowSetCatCardMode('month')">Mesiac</button><button type="button" aria-pressed="${mode==='year'}" onclick="flowSetCatCardMode('year')">Rok</button></div></div>`;
+    }
+    const MONTH_SHORT=['Jan','Feb','Mar','Apr','Máj','Jún','Júl','Aug','Sep','Okt','Nov','Dec'];
+    function fmtWhole(v){
+        const n=Math.round(Number(v)||0);
+        if(n===0)return '–';
+        return n.toLocaleString('sk-SK',{maximumFractionDigits:0}).replace(/\u00a0/g,'\u202f');
+    }
+    function buildYearMatrix(year,plan){
+        const byCat=new Map();
+        plan.forEach((m,mi)=>{
+            (m.categoryRows||[]).forEach(r=>{
+                const est=!m.closed;
+                const v=Number(est?r.forecast:r.actual)||0;
+                if(!byCat.has(r.category))byCat.set(r.category,{category:r.category,icon:r.icon,cells:new Array(12).fill(0),total:0});
+                const row=byCat.get(r.category);
+                row.cells[mi]=v; row.total+=v;
+            });
+        });
+        const rows=[...byCat.values()].filter(r=>r.cells.some(v=>Math.round(v)!==0)).sort((a,b)=>b.total-a.total);
+        const monthTotals=new Array(12).fill(0);
+        rows.forEach(r=>r.cells.forEach((v,i)=>{monthTotals[i]+=v;}));
+        return {rows,monthTotals,estimate:plan.map(m=>!m.closed),current:plan.findIndex(m=>m.isCurrent)};
+    }
+    function yearViewHtml(year){
+        if(typeof getAnnualPlan!=='function')return '';
+        let plan;
+        try{plan=getAnnualPlan(year);}catch(_){return '';}
+        const mx=buildYearMatrix(year,plan);
+        const selected=Array.isArray(selectedMonths)?selectedMonths:[];
+        if(!mx.rows.length)return `<section class="catv-card" aria-label="Ročný prehľad výdavkov">${catCardHead(String(year))}<p class="catv-empty">Za rok ${year} zatiaľ nie sú výdavky.</p></section>`;
+        const head=`<tr><th class="catv-corner" scope="col">Kategória</th><th class="catv-totalcol" scope="col">Spolu</th>${MONTH_SHORT.map((m,i)=>`<th scope="col" class="${selected.includes(i)?'is-selected':''}${i===mx.current?' is-current':''}">${m}</th>`).join('')}</tr>`;
+        const body=mx.rows.map(r=>{
+            const max=Math.max(1,...r.cells.map(v=>Math.max(0,v)));
+            const peak=r.cells.indexOf(Math.max(...r.cells));
+            const cats=esc(String(r.category).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));
+            const cells=r.cells.map((v,i)=>{
+                const empty=Math.round(v)===0;
+                const t=empty?0:Math.max(0,v)/max;
+                const label=`${r.category}, ${MONTH_SHORT[i]} ${year}: ${empty?'bez výdavkov':fmtWhole(v)+' €'}${mx.estimate[i]?' (odhad)':''}`;
+                return `<td class="catv-cell${mx.estimate[i]?' is-est':''}${empty?' is-empty':''}${i===peak&&!empty?' is-peak':''}" style="--t:${t.toFixed(2)}"><button type="button" onclick="flowShowCategoryMonth('${cats}',${i})" aria-label="${esc(label)}">${fmtWhole(v)}</button></td>`;
+            }).join('');
+            return `<tr><th scope="row" class="catv-rowhead"><button type="button" onclick="flowShowCategoryYear('${cats}')" aria-label="${esc(r.category+' za celý rok '+year)}"><i data-lucide="${esc(r.icon||'circle')}"></i><span>${esc(r.category)}</span></button></th><td class="catv-totalcol">${fmtWhole(r.total)}</td>${cells}</tr>`;
+        }).join('');
+        const grand=mx.monthTotals.reduce((a,b)=>a+b,0);
+        const foot=`<tr><th scope="row" class="catv-rowhead">Spolu</th><td class="catv-totalcol">${fmtWhole(grand)}</td>${mx.monthTotals.map((v,i)=>`<td class="catv-foot${mx.estimate[i]?' is-est':''}">${fmtWhole(v)}</td>`).join('')}</tr>`;
+        return `<section class="catv-card" aria-label="Ročný prehľad výdavkov">${catCardHead(String(year))}
+          <div class="catv-legend" aria-hidden="true"><span><i class="catv-key spent"></i>skutočnosť</span><span><i class="catv-key forecast"></i>odhad</span><span>tmavšia = viac v rámci kategórie</span></div>
+          <div class="catv-scroll" id="catv-scroll"><table class="catv-table"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
+          <p class="catv-note">Sumy v €. Klepnutím na sumu sa ukážu transakcie kategórie v danom mesiaci, klepnutím na názov za celý rok. Odhad nezahŕňa naplánované udalosti.</p></section>`;
+    }
+    function selectedYear(){
+        const v=parseInt(document.getElementById('filter-year')?.value,10);
+        return Number.isFinite(v)?v:new Date().getFullYear();
+    }
+    // Karta podľa zvoleného pohľadu. Ročný pohľad nezávisí od výberu mesiacov.
+    function categoryCardForMode(data,meta){
+        if(catCardMode()==='year')return yearViewHtml(selectedYear());
+        return data&&meta?categoryCardHtml(data,meta):'';
+    }
+    function scrollYearViewToCurrent(){
+        const box=document.getElementById('catv-scroll');
+        if(!box)return;
+        const th=box.querySelector('th.is-current')||box.querySelector('th.is-selected');
+        if(th)box.scrollLeft=Math.max(0,th.offsetLeft-box.clientWidth/2+th.offsetWidth/2);
+    }
+    window.flowSetCatCardMode=function(mode){
+        try{localStorage.setItem('flow_catcard_mode',mode==='year'?'year':'month');}catch(_){}
+        renderFinancialCockpit();
+    };
+    function openTransactionsFor(cat,months){
+        selectedMonths=months;
+        activeCategoryFilter=cat;
+        window.activeSubFilter=null;
+        if(typeof renderMonthChips==='function')renderMonthChips();
+        if(typeof processRecurringPayments==='function')processRecurringPayments();
+        if(typeof renderList==='function')renderList();
+        if(typeof updateAnalytics==='function')updateAnalytics();
+        if(typeof updateBurnRateTab==='function')updateBurnRateTab();
+        const target=document.querySelector('.home-toolbar');
+        if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    window.flowShowCategoryMonth=function(cat,month){openTransactionsFor(cat,[month]);};
+    window.flowShowCategoryYear=function(cat){openTransactionsFor(cat,[0,1,2,3,4,5,6,7,8,9,10,11]);};
+    window.flowCategoryYearHtml=yearViewHtml;
     window.flowCategoryCardHtml=categoryCardHtml;
     window.flowShowCategory=function(cat){
         if(typeof activeCategoryFilter!=='undefined'&&activeCategoryFilter!==cat&&typeof toggleFilter==='function')toggleFilter(cat);
@@ -93,8 +185,9 @@
         const root=document.getElementById('financial-cockpit');
         if(!root||typeof getBudgetDataset!=='function')return;
         if(!Array.isArray(selectedMonths)||selectedMonths.length!==1){
-            root.innerHTML=eventReminderHtml()+`<section class="cockpit-shell cockpit-empty"><div class="cockpit-empty-icon"><i data-lucide="layout-dashboard"></i></div><div><strong>Prehľad mesiaca</strong><span>Vyber jeden mesiac pre finančný súhrn.</span></div></section>`;
-            if(window.lucide)lucide.createIcons(); return;
+            root.innerHTML=eventReminderHtml()+`<section class="cockpit-shell cockpit-empty"><div class="cockpit-empty-icon"><i data-lucide="layout-dashboard"></i></div><div><strong>Prehľad mesiaca</strong><span>Vyber jeden mesiac pre finančný súhrn.</span></div></section>`+categoryCardForMode(null,null);
+            if(window.lucide)lucide.createIcons();
+            scrollYearViewToCurrent(); return;
         }
         const data=getBudgetDataset(), meta=getPeriodMeta(data.year,data.month);
         const projectedBalance=Number.isFinite(Number(data.plannedBalance))?Number(data.plannedBalance):(Number(data.totalIncome)||0)-(Number(data.totalForecast)||0);
@@ -134,8 +227,9 @@
             <div><span>Očakávaný príjem</span><strong>${formatCurrency(data.totalIncome)}</strong></div>
             ${safe?`<div><span>Do konca mesiaca</span><strong>${meta.remaining} dní</strong></div>`:''}
           </div></details>
-        </section>`+categoryCardHtml(data,meta);
+        </section>`+categoryCardForMode(data,meta);
         if(window.lucide)lucide.createIcons();
+        scrollYearViewToCurrent();
     }
     // v2.53: karta sa prekreslí, kedykoľvek sa zmenia dáta (nová transakcia, sync, úprava plánu),
     // nielen pri prepnutí obrazovky. Podpis je lacný, takže ho renderList() smie kontrolovať často.
