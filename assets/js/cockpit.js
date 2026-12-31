@@ -49,6 +49,46 @@
         }).join('');
         return `<section class="event-reminder" aria-label="Udalosti na potvrdenie"><div class="event-reminder-head"><i data-lucide="calendar-check"></i><div><strong>Stalo sa to?</strong><small>Tieto udalosti už mali byť. Kým ich nepotvrdíš, odhad ich ešte počíta.</small></div></div>${rows}</section>`;
     }
+    // v2.64: karta „Kam idú peniaze“. Pre každú kategóriu jeden pruh: minuté (plná výplň), odhad do konca mesiaca
+    // (šrafovaný dosah) a rozpočet (zvislá značka). Všetky pruhy majú spoločnú mierku, takže sa dajú porovnať.
+    const CAT_CARD_VISIBLE=6;
+    function categoryCardHtml(data,meta){
+        const rows=(data.categoryRows||[])
+            .filter(r=>(Number(r.spent)||0)>0||(Number(r.forecast)||0)>0||(Number(r.recommended)||0)>0)
+            .map(r=>({...r,spent:Math.max(0,Number(r.spent)||0),forecast:Math.max(Number(r.forecast)||0,Number(r.spent)||0,0),budget:Math.max(0,Number(r.recommended)||0)}))
+            .sort((a,b)=>Math.max(b.forecast,b.spent)-Math.max(a.forecast,a.spent));
+        if(!rows.length)return '';
+        const scale=Math.max(1,...rows.map(r=>Math.max(r.spent,r.forecast,r.budget)));
+        const pct=v=>Math.max(0,Math.min(100,v/scale*100)).toFixed(1);
+        const showForecast=meta.isCurrent||data.year>new Date().getFullYear()||(data.year===new Date().getFullYear()&&data.month>new Date().getMonth());
+        const hasBudget=showForecast;
+        const row=r=>{
+            const tone=(r.status&&r.status.tone)||'neutral', label=(r.status&&r.status.label)||'';
+            const left=Math.max(0,r.budget-r.spent);
+            const sub=showForecast
+                ?`Minuté ${formatCurrency(r.spent)}${r.budget>0?` z ${formatCurrency(r.budget)}`:''}`
+                :`Minuté ${formatCurrency(r.spent)}`;
+            const aria=`${r.category}: minuté ${formatCurrency(r.spent)}${showForecast?`, odhad do konca ${formatCurrency(r.forecast)}`:''}${hasBudget&&r.budget>0?`, rozpočet ${formatCurrency(r.budget)}`:''}${label?`, ${label}`:''}. Zobraziť transakcie.`;
+            return `<button type="button" class="catv-row" onclick="flowShowCategory('${esc(String(r.category).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}')" aria-label="${esc(aria)}">
+              <span class="catv-top"><span class="catv-name"><i data-lucide="${esc(r.icon||'circle')}"></i>${esc(r.category)}</span><span class="catv-value">${formatCurrency(showForecast?r.forecast:r.spent)}<small>${showForecast?'odhad':'spolu'}</small></span></span>
+              <span class="catv-bar" aria-hidden="true"><i class="catv-spent tone-${tone}" style="width:${pct(r.spent)}%"></i>${showForecast&&r.forecast>r.spent?`<i class="catv-forecast tone-${tone}" style="left:${pct(r.spent)}%;width:${(pct(r.forecast)-pct(r.spent)).toFixed(1)}%"></i>`:''}${hasBudget&&r.budget>0?`<b class="catv-budget" style="left:${pct(r.budget)}%"></b>`:''}</span>
+              <span class="catv-sub"><span>${sub}</span>${showForecast&&label?`<span class="catv-status tone-${tone}">${esc(label)}</span>`:''}</span>
+            </button>`;
+        };
+        const first=rows.slice(0,CAT_CARD_VISIBLE).map(row).join('');
+        const rest=rows.slice(CAT_CARD_VISIBLE);
+        const more=rest.length?`<details class="catv-more"><summary>Ukázať všetky kategórie (${rows.length})</summary>${rest.map(row).join('')}</details>`:'';
+        const legend=showForecast
+            ?`<div class="catv-legend" aria-hidden="true"><span><i class="catv-key spent"></i>minuté</span><span><i class="catv-key forecast"></i>odhad do konca</span>${rows.some(r=>r.budget>0)?'<span><i class="catv-key budget"></i>rozpočet</span>':''}</div>`
+            :'';
+        return `<section class="catv-card" aria-label="Výdavky podľa kategórií"><div class="catv-head"><div><span class="cockpit-eyebrow"><i data-lucide="pie-chart"></i>${esc(meta.label)}</span><h3>Kam idú peniaze</h3></div></div>${legend}<div class="catv-list">${first}</div>${more}</section>`;
+    }
+    window.flowCategoryCardHtml=categoryCardHtml;
+    window.flowShowCategory=function(cat){
+        if(typeof activeCategoryFilter!=='undefined'&&activeCategoryFilter!==cat&&typeof toggleFilter==='function')toggleFilter(cat);
+        const target=document.querySelector('.home-toolbar');
+        if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'start'});
+    };
     function renderFinancialCockpitNow(){
         const root=document.getElementById('financial-cockpit');
         if(!root||typeof getBudgetDataset!=='function')return;
@@ -94,7 +134,7 @@
             <div><span>Očakávaný príjem</span><strong>${formatCurrency(data.totalIncome)}</strong></div>
             ${safe?`<div><span>Do konca mesiaca</span><strong>${meta.remaining} dní</strong></div>`:''}
           </div></details>
-        </section>`;
+        </section>`+categoryCardHtml(data,meta);
         if(window.lucide)lucide.createIcons();
     }
     // v2.53: karta sa prekreslí, kedykoľvek sa zmenia dáta (nová transakcia, sync, úprava plánu),

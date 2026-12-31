@@ -3345,3 +3345,51 @@ html { scroll-padding-top: 84px; }
 .event-reminder-yes:active, .event-reminder-open:active { transform: scale(0.98); }
 :root[data-theme="dark"] .event-reminder-head { color: #fbbf24; }
 :root[data-theme="dark"] .event-reminder-yes { color: #34d399; }
+
+/* v2.64: karta „Kam idú peniaze“ (výdavky a odhad podľa kategórií) */
+.catv-card { margin-top: 12px; padding: 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--bg-card); }
+.catv-head h3 { margin-top: 3px; font-size: 16px; line-height: 1.15; font-weight: 900; color: var(--text-main); }
+.catv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 4px; font-size: 11px; font-weight: 700; color: var(--text-muted, #64748b); }
+.catv-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.catv-key { display: inline-block; width: 14px; height: 8px; border-radius: 3px; }
+.catv-key.spent { background: #10b981; }
+.catv-key.forecast { background: repeating-linear-gradient(135deg, rgba(16,185,129,.55) 0 3px, transparent 3px 6px); border: 1px solid rgba(16,185,129,.6); }
+.catv-key.budget { width: 2px; height: 12px; border-radius: 1px; background: var(--text-main); }
+.catv-list { display: flex; flex-direction: column; }
+.catv-row { display: block; width: 100%; min-height: 44px; padding: 10px 2px; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--border); color: inherit; cursor: pointer; }
+.catv-list .catv-row:first-child { border-top: 0; }
+.catv-row:active { background: rgba(100,116,139,.08); }
+.catv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.catv-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; font-weight: 800; color: var(--text-main); }
+.catv-name i, .catv-name svg { width: 16px; height: 16px; flex: none; opacity: .75; }
+.catv-value { font-size: 14px; font-weight: 900; color: var(--text-main); white-space: nowrap; }
+.catv-value small { margin-left: 5px; font-size: 10px; font-weight: 700; color: var(--text-muted, #64748b); text-transform: uppercase; letter-spacing: .04em; }
+.catv-bar { position: relative; display: block; height: 10px; margin: 8px 0 6px; border-radius: 6px; background: rgba(100,116,139,.16); overflow: visible; }
+.catv-bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 6px; display: block; }
+.catv-spent.tone-good, .catv-spent.tone-neutral { background: #10b981; }
+.catv-spent.tone-warn { background: #f59e0b; }
+.catv-spent.tone-danger { background: #ef4444; }
+.catv-forecast { border-radius: 0 6px 6px 0 !important; }
+.catv-forecast.tone-good, .catv-forecast.tone-neutral { background: repeating-linear-gradient(135deg, rgba(16,185,129,.55) 0 3px, transparent 3px 6px); }
+.catv-forecast.tone-warn { background: repeating-linear-gradient(135deg, rgba(245,158,11,.6) 0 3px, transparent 3px 6px); }
+.catv-forecast.tone-danger { background: repeating-linear-gradient(135deg, rgba(239,68,68,.6) 0 3px, transparent 3px 6px); }
+.catv-budget { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text-main); }
+.catv-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; font-weight: 600; color: var(--text-muted, #64748b); }
+.catv-status { font-weight: 800; }
+.catv-status.tone-danger { color: #dc2626; }
+.catv-status.tone-warn { color: #b45309; }
+.catv-status.tone-good { color: #059669; }
+.catv-more { border-top: 1px solid var(--border); }
+.catv-more summary { min-height: 44px; display: flex; align-items: center; font-size: 12px; font-weight: 800; color: #059669; cursor: pointer; }
+.catv-more .catv-row:first-of-type { border-top: 0; }
+:root[data-theme="dark"] .catv-status.tone-danger { color: #f87171; }
+:root[data-theme="dark"] .catv-status.tone-warn { color: #fbbf24; }
+:root[data-theme="dark"] .catv-status.tone-good, :root[data-theme="dark"] .catv-more summary { color: #34d399; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .catv-status.tone-danger { color: #f87171; }
+    :root:not([data-theme="light"]) .catv-status.tone-warn { color: #fbbf24; }
+    :root:not([data-theme="light"]) .catv-status.tone-good,
+    :root:not([data-theme="light"]) .catv-more summary { color: #34d399; }
+    :root:not([data-theme="light"]) .event-reminder-head { color: #fbbf24; }
+    :root:not([data-theme="light"]) .event-reminder-yes, :root:not([data-theme="light"]) .mark-all-btn { color: #34d399; }
+}
