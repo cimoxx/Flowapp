@@ -1,5 +1,9 @@
 # Flow changelog
 
+## v2.64.0 – Karta Kam idú peniaze
+
+- V Prehľade pribudla karta „Kam idú peniaze“: pre každú kategóriu jeden pruh s tým, čo sa už minulo, odhadom do konca mesiaca (šrafovaný dosah) a značkou rozpočtu. Pruhy majú spoločnú mierku, takže sa dajú porovnať. Pri riziku prekročenia sa pruh sfarbí a pridá sa text. Klepnutím na kategóriu sa pod kartou ukážu jej transakcie. Vidno 6 najväčších, ostatné sa rozbalia.
+
 ## v2.63.0 – Hromadné zapísanie: lepšie miesto a otázka
 
 - Tlačidlo „Zapísať (N)“ je teraz v riadku Nové/Všetky vpravo, kde ho nájdeš hneď pri filtri. Pred označením viacerých transakcií sa Flow opýta, koľko transakcií a ktoré obdobie sa označí. Jedna transakcia sa označí bez otázky a oznámenie ponúka Späť.

@@ -27,6 +27,7 @@ Vyžaduje Node 22 alebo novší.
 | `event-suggest.test.js` | po uložení novej transakcie návrh priradenia k naplánovanej udalosti |
 | `bulk-processed.test.js` | hromadné označenie zobrazených transakcií ako zapísaných, Späť, tlačidlo |
 | `event-reminder.test.js` | pripomienka udalostí po dátume: výber, limity, zhoda, escapovanie |
+| `category-card.test.js` | karta Kam idú peniaze: poradie, mierka pruhov, rozbaľovač, zatvorený mesiac, escapovanie |
 
 `harness.js` načíta skripty appky, `gas-harness.js` načíta Apps Script do simulovaného Google Sheets
 (vrátane správania, ktoré mení text `2026-09` na dátum) a prepojí ho s appkou, `helpers.js` obsahuje syntetickú domácnosť

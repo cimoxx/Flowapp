@@ -3,6 +3,13 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.64.0",
+    "title": "Karta Kam idú peniaze",
+    "items": [
+      "V Prehľade pribudla karta „Kam idú peniaze“: pre každú kategóriu jeden pruh s tým, čo sa už minulo, odhadom do konca mesiaca (šrafovaný dosah) a značkou rozpočtu. Pruhy majú spoločnú mierku, takže sa dajú porovnať. Pri riziku prekročenia sa pruh sfarbí a pridá sa text. Klepnutím na kategóriu sa pod kartou ukážu jej transakcie. Vidno 6 najväčších, ostatné sa rozbalia."
+    ]
+  },
+  {
     "version": "2.63.0",
     "title": "Hromadné zapísanie: lepšie miesto a otázka",
     "items": [
