@@ -3,6 +3,13 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.66.0",
+    "title": "Ročný prehľad ako samostatná karta",
+    "items": [
+      "Ročný prehľad kategórií je samostatná karta „Rok po kategóriách“ pod kartou „Kam idú peniaze“. Prepínač Mesiac / Rok sa zrušil, obe karty sú vždy vidno."
+    ]
+  },
+  {
     "version": "2.65.0",
     "title": "Ročný prehľad výdavkov po kategóriách",
     "items": [
