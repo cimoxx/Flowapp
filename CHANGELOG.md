@@ -1,5 +1,10 @@
 # Flow changelog
 
+## v2.67.0 – Nová záložka Kategórie
+
+- Pribudla záložka Kategórie (v spodnej lište medzi Rozpočtom a Plánom). Hore je výber mesiaca, potom karta „Kam idú peniaze“ (minuté, odhad do konca mesiaca a rozpočet po kategóriách) a pod ňou karta „Rok po kategóriách“ (tabuľka kategória × mesiac). Klepnutím na kategóriu alebo sumu sa otvoria jej transakcie v Prehľade.
+- Karty kategórií sa už nezobrazujú v Prehľade, tam ostáva zoznam transakcií a súhrn mesiaca.
+
 ## v2.66.0 – Ročný prehľad ako samostatná karta
 
 - Ročný prehľad kategórií je samostatná karta „Rok po kategóriách“ pod kartou „Kam idú peniaze“. Prepínač Mesiac / Rok sa zrušil, obe karty sú vždy vidno.

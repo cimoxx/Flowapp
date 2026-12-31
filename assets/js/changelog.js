@@ -3,6 +3,14 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.67.0",
+    "title": "Nová záložka Kategórie",
+    "items": [
+      "Pribudla záložka Kategórie (v spodnej lište medzi Rozpočtom a Plánom). Hore je výber mesiaca, potom karta „Kam idú peniaze“ (minuté, odhad do konca mesiaca a rozpočet po kategóriách) a pod ňou karta „Rok po kategóriách“ (tabuľka kategória × mesiac). Klepnutím na kategóriu alebo sumu sa otvoria jej transakcie v Prehľade.",
+      "Karty kategórií sa už nezobrazujú v Prehľade, tam ostáva zoznam transakcií a súhrn mesiaca."
+    ]
+  },
+  {
     "version": "2.66.0",
     "title": "Ročný prehľad ako samostatná karta",
     "items": [

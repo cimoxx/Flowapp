@@ -14,7 +14,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 // Poradie ako v index.html (bez auth.js a app.js, ktoré potrebujú DOM a prihlásenie).
-const SCRIPTS = ['version', 'config', 'utils', 'sync', 'ui', 'categories', 'transactions', 'analytics', 'budget', 'planning', 'cockpit'];
+const SCRIPTS = ['version', 'config', 'utils', 'sync', 'ui', 'categories', 'transactions', 'analytics', 'budget', 'planning', 'cockpit', 'category-tab'];
 
 function createApp({ now = new Date(2026, 9, 24, 12), storage = new Map(), fetch = null, extraScripts = [] } = {}) {
     const RealDate = Date;
