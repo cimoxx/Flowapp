@@ -1,5 +1,5 @@
 function showScreen(screen) {
-    const screens = ['home', 'budget', 'plan', 'recurring', 'analytics', 'burnrate'];
+    const screens = ['home', 'budget', 'categories', 'plan', 'recurring', 'analytics', 'burnrate'];
 
     screens.forEach(name => {
         const el = document.getElementById(`screen-${name}`);
@@ -12,7 +12,7 @@ function showScreen(screen) {
     const target = document.getElementById(`screen-${screen}`);
     if (target) target.classList.remove('hidden');
 
-    ['home', 'budget', 'plan', 'recurring', 'analytics', 'burnrate', 'settings'].forEach(name => {
+    ['home', 'budget', 'categories', 'plan', 'recurring', 'analytics', 'burnrate', 'settings'].forEach(name => {
         const nav = document.getElementById(`nav-${name}`);
         if (nav) nav.classList.remove('active');
     });
@@ -37,6 +37,8 @@ function showScreen(screen) {
         if (typeof updateBurnRateTab === 'function') updateBurnRateTab();
     } else if (screen === 'budget') {
         if (typeof updateBudgetScreen === 'function') updateBudgetScreen();
+    } else if (screen === 'categories') {
+        if (typeof renderCategoriesScreen === 'function') renderCategoriesScreen();
     } else if (screen === 'plan') {
         if (typeof renderAnnualPlanScreen === 'function') renderAnnualPlanScreen();
     } else if (screen === 'recurring') {

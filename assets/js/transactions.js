@@ -901,4 +901,5 @@ function renderList() {
     lucide.createIcons();
     // Karta „Prehľad mesiaca“ sa musí zhodovať so zoznamom pod ňou (nová transakcia, sync, odškrtnutie…).
     if (typeof refreshFinancialCockpitIfChanged === 'function') refreshFinancialCockpitIfChanged();
+    if (typeof refreshCategoriesScreenIfVisible === 'function') refreshCategoriesScreenIfVisible();
 }

@@ -155,6 +155,24 @@
             </details>
         </main>
 
+        <main id="screen-categories" class="p-4 flex-1 hidden space-y-4 screen-content">
+            <div class="flex justify-between items-center mb-1">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                        <i data-lucide="chart-column" class="w-4 h-4"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold">Kategórie</h2>
+                </div>
+            </div>
+            <div class="catv-period" role="group" aria-label="Obdobie">
+                <button type="button" onclick="flowCategoriesStep(-1)" aria-label="Predchádzajúci mesiac"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+                <div><span>Obdobie</span><strong id="categories-period-label">Tento mesiac</strong></div>
+                <button type="button" onclick="flowCategoriesStep(1)" aria-label="Nasledujúci mesiac"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+            </div>
+            <div id="categories-month-card"></div>
+            <div id="categories-year-card"></div>
+        </main>
+
         <main id="screen-plan" class="p-4 flex-1 hidden space-y-4 screen-content">
             <div class="flex justify-between items-center mb-1">
                 <div class="flex items-center gap-2">
@@ -315,9 +333,10 @@
             <div id="burn-sub-stats-breakdown" class="space-y-2 pt-1"></div>
         </main>
 
-        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto glass-nav grid grid-cols-8 items-center h-16 px-1 z-30 desktop-nav">
+        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto glass-nav grid grid-cols-9 items-center h-16 px-0.5 z-30 desktop-nav">
             <button id="nav-home" onclick="showScreen('home')" class="nav-btn flex justify-center p-2" aria-label="Prehľad"><i data-lucide="layout-grid" class="w-5 h-5"></i></button>
             <button id="nav-budget" onclick="showScreen('budget')" class="nav-btn flex justify-center p-2" aria-label="Rozpočet"><i data-lucide="wallet-cards" class="w-5 h-5"></i></button>
+            <button id="nav-categories" onclick="showScreen('categories')" class="nav-btn flex justify-center p-2" aria-label="Kategórie"><i data-lucide="chart-column" class="w-5 h-5"></i></button>
             <button id="nav-plan" onclick="showScreen('plan')" class="nav-btn flex justify-center p-2" aria-label="Ročný plán"><i data-lucide="calendar-range" class="w-5 h-5"></i></button>
             <div class="flex items-center justify-center"><button onclick="openModal()" class="bg-emerald-600 text-white w-11 h-11 rounded-2xl flex items-center justify-center shadow-lg -mt-5 border-4 border-white dark:border-slate-900 active:scale-95 transition-all" aria-label="Pridať transakciu"><i data-lucide="plus" class="w-6 h-6"></i></button></div>
             <button id="nav-recurring" onclick="showScreen('recurring')" class="nav-btn flex justify-center p-2" aria-label="Pravidelné"><i data-lucide="repeat" class="w-5 h-5"></i></button>
@@ -549,6 +568,7 @@
 <script src="assets/js/budget.js"></script>
 <script src="assets/js/planning.js"></script>
 <script src="assets/js/cockpit.js"></script>
+<script src="assets/js/category-tab.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

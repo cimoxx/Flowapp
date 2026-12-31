@@ -3965,6 +3965,7 @@ function renderPlanningScreens() {
     if (recurringScreen && !recurringScreen.classList.contains('hidden')) renderRecurringScreen();
     // v2.62: pripomienka udalostí v prehľade sa prekreslí po každej zmene plánu (potvrdenie, úprava, zmazanie).
     if (typeof window.refreshFinancialCockpitIfChanged === 'function') window.refreshFinancialCockpitIfChanged();
+    if (typeof window.refreshCategoriesScreenIfVisible === 'function') window.refreshCategoriesScreenIfVisible();
     if(window.lucide) lucide.createIcons();
 }
 

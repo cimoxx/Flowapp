@@ -19,6 +19,7 @@ const ASSETS = [
   './assets/js/analytics.js',
   './assets/js/budget.js',
   './assets/js/cockpit.js',
+  './assets/js/category-tab.js',
   './assets/js/planning.js',
   './assets/js/app.js'
 ];
