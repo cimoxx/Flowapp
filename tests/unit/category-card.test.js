@@ -94,3 +94,13 @@ test('ročný pohľad: rok bez výdavkov ukáže prázdny stav', () => {
     app.run(`formatCurrency = n => String(n)`);
     assert.match(app.run('window.flowCategoryYearHtml(2019)'), /zatiaľ nie sú výdavky/);
 });
+
+test('ročný prehľad je samostatná karta „Rok po kategóriách“ a mesačná karta nemá prepínač', () => {
+    const app = appWith({ months: 40 });
+    const year = yearHtml(app);
+    assert.match(year, /<h3>Rok po kategóriách<\/h3>/);
+    assert.doesNotMatch(year, /catv-seg|Mesiac<\/button>/);
+    const month = html([row('Strava', 10, 20, 30)]);
+    assert.match(month, /<h3>Kam idú peniaze<\/h3>/);
+    assert.doesNotMatch(month, /catv-seg|aria-pressed/);
+});

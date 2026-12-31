@@ -3396,9 +3396,6 @@ html { scroll-padding-top: 84px; }
 
 /* v2.65: ročný pohľad karty Kam idú peniaze (kategória × mesiac) */
 .catv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.catv-seg { display: inline-flex; flex: none; padding: 3px; border-radius: 999px; background: rgba(100,116,139,.14); }
-.catv-seg button { min-height: 36px; min-width: 64px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted, #64748b); font-size: 12px; font-weight: 800; cursor: pointer; }
-.catv-seg button[aria-pressed="true"] { background: #10b981; color: #fff; }
 .catv-empty { margin: 12px 0 2px; font-size: 13px; font-weight: 600; color: var(--text-muted, #64748b); }
 .catv-scroll { margin: 8px -6px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .catv-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }

@@ -1,5 +1,9 @@
 # Flow changelog
 
+## v2.66.0 – Ročný prehľad ako samostatná karta
+
+- Ročný prehľad kategórií je samostatná karta „Rok po kategóriách“ pod kartou „Kam idú peniaze“. Prepínač Mesiac / Rok sa zrušil, obe karty sú vždy vidno.
+
 ## v2.65.0 – Ročný prehľad výdavkov po kategóriách
 
 - Karta „Kam idú peniaze“ má prepínač Mesiac / Rok. Ročný pohľad je tabuľka kategória × mesiac: vidíš, v ktorej kategórii sa v ktorom mesiaci koľko minulo. Zatvorené mesiace sú skutočnosť, aktuálny a budúce mesiace odhad (šrafované). Tmavšia bunka znamená viac v rámci kategórie, najvyšší mesiac je orámovaný, vpravo od názvu je ročný súčet a dole súčty mesiacov.
