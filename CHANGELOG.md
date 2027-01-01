@@ -1,5 +1,9 @@
 # Flow changelog
 
+## v2.67.1 – Zrušené pravidelné platby sa už nevracajú
+
+- Flow už nevytvára pravidelné plány z histórie transakcií. Táto stará migrácia sa spustila, keď sa zoznam plánov z cloudu nenačítal (napr. po vymazaní prehliadača), a vrátila aj zrušené platby.
+
 ## v2.67.0 – Nová záložka Kategórie
 
 - Pribudla záložka Kategórie (v spodnej lište medzi Rozpočtom a Plánom). Hore je výber mesiaca, potom karta „Kam idú peniaze“ (minuté, odhad do konca mesiaca a rozpočet po kategóriách) a pod ňou karta „Rok po kategóriách“ (tabuľka kategória × mesiac). Klepnutím na kategóriu alebo sumu sa otvoria jej transakcie v Prehľade.
