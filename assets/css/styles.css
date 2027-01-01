@@ -3428,3 +3428,54 @@ tfoot .catv-totalcol, tfoot .catv-rowhead { border-top: 1px solid var(--border);
 .catv-period div { text-align: center; }
 .catv-period span { display: block; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted, #64748b); }
 .catv-period strong { display: block; font-size: 15px; font-weight: 900; color: var(--text-main); }
+
+/* v2.68: šírka (telefón naležato, tablet, počítač). Navigácia je zvislá lišta vľavo, obsah využíva celú šírku. */
+@media (min-width: 700px), (orientation: landscape) and (min-width: 560px) {
+    :root { --rail-w: 72px; }
+    #app.app-frame { max-width: 1160px; padding-bottom: 0; padding-left: var(--rail-w); }
+    nav.desktop-nav.glass-nav {
+        top: 0; bottom: 0; right: auto; left: max(0px, calc((100vw - 1160px) / 2));
+        width: var(--rail-w); height: auto; max-width: none; margin: 0; padding: 8px 0;
+        display: flex; flex-direction: column; justify-content: safe center; align-items: stretch; gap: 2px;
+        overflow-y: auto; border-top: 0; border-right: 1px solid var(--border);
+    }
+    nav.desktop-nav .nav-btn { min-height: 40px; align-items: center; }
+    nav.desktop-nav > div { min-height: 48px; }
+    nav.desktop-nav > div > button { margin-top: 0; }
+    #toast-container { bottom: 16px; }
+
+    #screen-home:not(.hidden) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    #screen-home > #financial-cockpit { grid-column: 1; grid-row: 1 / span 2; margin-bottom: 0; }
+    #screen-home > .home-toolbar { grid-column: 2; grid-row: 1; margin-bottom: 0; }
+    #screen-home > #transaction-list { grid-column: 2; grid-row: 2; }
+    #screen-home .toolbar-row:first-child { flex-wrap: wrap; }
+    #screen-home #filter-months-container { flex-basis: 100%; min-width: 0; }
+
+    #screen-categories .catv-list, #screen-categories .catv-more[open] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-content: start; }
+    #screen-categories .catv-more, #screen-categories .catv-more summary { grid-column: 1 / -1; }
+    .recurring-list, .annual-month-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+
+    #settings-screen.desktop-settings-screen {
+        left: calc(max(0px, (100vw - 1160px) / 2) + var(--rail-w)); right: max(0px, (100vw - 1160px) / 2);
+        max-width: none; margin: 0; z-index: 25; padding-bottom: 24px;
+        padding-left: max(24px, calc((100vw - var(--rail-w) - 720px) / 2)); padding-right: max(24px, calc((100vw - var(--rail-w) - 720px) / 2));
+    }
+    #screen-categories .catv-list > .catv-row:nth-child(2), #screen-categories .catv-more > .catv-row:nth-of-type(2) { border-top: 0; }
+    nav.desktop-nav.glass-nav { z-index: 30; }
+    .desktop-modal-overlay { align-items: center; padding: 12px; }
+    #modal-overlay .desktop-modal-sheet, #planning-modal > div { border-radius: 24px; max-width: 560px; max-height: calc(100vh - 24px); }
+    #screen-analytics .desktop-chart-card, #screen-burnrate .desktop-chart-card { max-width: 760px; margin-left: auto; margin-right: auto; }
+}
+/* telefón naležato: nízka obrazovka */
+@media (orientation: landscape) and (max-height: 500px) {
+    :root { --rail-w: 64px; }
+    .app-header { --header-pad-y: 4px; }
+    .app-header.is-compact { --header-pad-y: 4px; }
+    nav.desktop-nav .nav-btn { min-height: 0; flex: 1 1 0; padding: 4px; }
+    nav.desktop-nav > div { min-height: 44px; }
+    nav.desktop-nav.glass-nav { justify-content: space-between; }
+    #settings-screen.desktop-settings-screen { padding-top: 12px; padding-bottom: 12px; }
+}
+@media (min-width: 1100px) {
+    .recurring-list, .annual-month-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

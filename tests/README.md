@@ -29,6 +29,7 @@ Vyžaduje Node 22 alebo novší.
 | `event-reminder.test.js` | pripomienka udalostí po dátume: výber, limity, zhoda, escapovanie |
 | `category-card.test.js` | karta Kam idú peniaze: poradie, mierka pruhov, rozbaľovač, zatvorený mesiac, escapovanie |
 | `categories-tab.test.js` | záložka Kategórie: zapojenie do appky, krok obdobia, karty nie sú v Prehľade |
+| `back-nav.test.js` | krok späť: obrazovky, detail kategórie, Prehľad ukončuje appku |
 | `recurring-resurrect.test.js` | zrušená pravidelná platba sa nevráti, keď sa plány nenačítajú |
 
 `harness.js` načíta skripty appky, `gas-harness.js` načíta Apps Script do simulovaného Google Sheets

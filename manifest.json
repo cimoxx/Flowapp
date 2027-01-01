@@ -30,6 +30,7 @@
   ],
   "background_color": "#ffffff",
   "display": "standalone",
+  "orientation": "any",
   "scope": "./",
   "theme_color": "#2563eb"
 }

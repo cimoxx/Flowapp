@@ -105,7 +105,7 @@
         activeCategoryFilter=cat;
         window.activeSubFilter=null;
         if(typeof renderMonthChips==='function')renderMonthChips();
-        if(typeof showScreen==='function')showScreen('home');
+        if(typeof showScreen==='function')showScreen('home',{keepHistory:true});
         if(typeof updateAnalytics==='function')updateAnalytics();
         if(typeof updateBurnRateTab==='function')updateBurnRateTab();
         const target=document.querySelector('.home-toolbar');
@@ -140,12 +140,22 @@
         if(label)label.textContent=meta.label;
         let monthHtml='';
         try{monthHtml=categoryCardHtml(getBudgetDataset(),meta);}catch(_){monthHtml='';}
+        renderSummary(month,year);
         monthBox.innerHTML=monthHtml||`<section class="catv-card"><div class="catv-head"><div><span class="cockpit-eyebrow"><i data-lucide="pie-chart"></i>${esc(meta.label)}</span><h3>Kam idú peniaze</h3></div></div><p class="catv-empty">Za tento mesiac zatiaľ nie sú výdavky ani odhad.</p></section>`;
         yearBox.innerHTML=yearViewHtml(year);
         if(window.lucide)lucide.createIcons();
         scrollYearViewToCurrent();
     }
-    // Obdobie je rovnaké ako v Prehľade a Rozpočte (zdieľaný výber mesiaca), preto krok mení aj ten.
+    // Mesačný súhrn (rozpočet, zostáva, minuté, odhad) – predtým na samostatnej záložke Rozpočet.
+    function renderSummary(month,year){
+        if(typeof renderBudgetHeroCards!=='function')return;
+        try{
+            const data=getBudgetDataset();
+            renderBudgetHeroCards(data);
+            renderBudgetRiskSummary(data);
+        }catch(_){/* súhrn nesmie zhodiť zvyšok záložky */}
+    }
+    // Obdobie je rovnaké ako v Prehľade (zdieľaný výber mesiaca), preto krok mení aj ten.
     window.flowCategoriesStep=function(delta){
         const {month,year}=getBudgetTargetMonthYear();
         let m=month+delta,y=year;

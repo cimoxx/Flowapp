@@ -1,5 +1,11 @@
 # Flow changelog
 
+## v2.68.0 – Krok späť, zobrazenie na šírku a na počítači
+
+- Tlačidlo späť na telefóne (aj v prehliadači) vracia o krok: zavrie otvorené okno, detail kategórie alebo sa vráti na predchádzajúcu obrazovku. Appku zavrie až na Prehľade.
+- Na šírku telefónu, tablete a počítači je navigácia vľavo a obsah využíva celú šírku.
+- Záložka Rozpočet je zrušená. Mesačný rozpočet, zostatok a stav mesiaca sú hore v Kategóriách; ručná úprava rozpočtu ostáva v Ročnom pláne.
+
 ## v2.67.1 – Zrušené pravidelné platby sa už nevracajú
 
 - Flow už nevytvára pravidelné plány z histórie transakcií. Táto stará migrácia sa spustila, keď sa zoznam plánov z cloudu nenačítal (napr. po vymazaní prehliadača), a vrátila aj zrušené platby.
