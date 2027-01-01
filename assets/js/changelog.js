@@ -3,6 +3,13 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.67.1",
+    "title": "Zrušené pravidelné platby sa už nevracajú",
+    "items": [
+      "Flow už nevytvára pravidelné plány z histórie transakcií. Táto stará migrácia sa spustila, keď sa zoznam plánov z cloudu nenačítal (napr. po vymazaní prehliadača), a vrátila aj zrušené platby."
+    ]
+  },
+  {
     "version": "2.67.0",
     "title": "Nová záložka Kategórie",
     "items": [

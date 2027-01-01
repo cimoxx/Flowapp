@@ -347,14 +347,12 @@ async function loadPlanningData() {
 
         planningLoaded = true;
         planningPersist();
-        migrateLegacyRecurringPlans();
         renderPlanningScreens();
         if (typeof processRecurringPayments === 'function') processRecurringPayments();
         return true;
     } catch (error) {
         console.warn('Planning data load failed; local data retained.', error);
         planningLoaded = true;
-        migrateLegacyRecurringPlans();
         renderPlanningScreens();
         if (typeof processRecurringPayments === 'function') processRecurringPayments();
         return false;
@@ -406,52 +404,6 @@ async function deletePlanningEntity(type, id) {
     planningPersist();
     try { await planningPost({ action: 'deletePlanning', type, entity }); } catch (error) { console.warn(error); }
     renderPlanningScreens();
-}
-
-function migrateLegacyRecurringPlans() {
-    const recurring = db.filter(x => x.isRecurring && !x.deleted);
-    if (!recurring.length) return;
-
-    const existingKeys = new Set(flowRecurringPlans.map(p => `${p.categoryId}|${p.sub || ''}|${p.frequency || 'monthly'}|${p.type || 'expense'}`));
-    const groups = new Map();
-
-    recurring.forEach(item => {
-        const key = `${item.categoryId || getCategoryUidByName(item.category)}|${item.sub || ''}|${item.frequency || 'monthly'}|${item.type || 'expense'}`;
-        const current = groups.get(key);
-        if (!current || String(item.date) > String(current.date)) groups.set(key, item);
-    });
-
-    let created = false;
-    groups.forEach((latest, key) => {
-        if (existingKeys.has(key)) return;
-        const members = recurring.filter(x => `${x.categoryId || getCategoryUidByName(x.category)}|${x.sub || ''}|${x.frequency || 'monthly'}|${x.type || 'expense'}` === key);
-        const start = members.map(x => getCleanDateStr(x.date)).filter(Boolean).sort()[0] || getTodayStr();
-        const plan = {
-            id: createUid('rp'),
-            name: latest.note || `${latest.category}${latest.sub ? ' / ' + latest.sub : ''}`,
-            category: latest.category,
-            categoryId: latest.categoryId || getCategoryUidByName(latest.category),
-            sub: latest.sub || '',
-            amount: Number(latest.amount) || 0,
-            type: latest.type || 'expense',
-            frequency: latest.frequency || 'monthly',
-            dayOfMonth: Number((getCleanDateStr(latest.date) || getTodayStr()).slice(8, 10)) || 1,
-            startDate: start,
-            endDate: '',
-            active: true,
-            amountMode: 'fixed',
-            notes: 'Migrované zo staršej verzie Flow.',
-            createdAt: latest.createdAt || new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            version: 1
-        };
-        flowRecurringPlans.push(plan);
-        members.forEach(tx => { tx.recurringPlanId = plan.id; tx.updatedAt = new Date().toISOString(); tx.version = (Number(tx.version)||1)+1; queueMutation(tx); });
-        created = true;
-        savePlanningEntity('recurring', plan);
-    });
-
-    if (created) { planningPersist(); saveData(false); }
 }
 
 function getPlanMonthlyAmount(plan, year, month) {
