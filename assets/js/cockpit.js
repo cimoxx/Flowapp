@@ -63,7 +63,7 @@
         const safe=buildSafeToSpend(data,meta);
         const primaryLabel=meta.isCurrent?'Očakávaný zostatok':'Odhadovaný zostatok';
         root.innerHTML=eventReminderHtml()+`<section class="cockpit-shell cockpit-simple" aria-label="Finančný prehľad pre ${esc(meta.label)}">
-          <div class="cockpit-simple-head"><div><div class="cockpit-eyebrow"><i data-lucide="layout-dashboard"></i>${meta.isCurrent?'Tento mesiac':'Vybraný mesiac'}</div><h2>${esc(meta.label)}</h2></div><button type="button" class="cockpit-budget-link" onclick="showScreen('budget')">Rozpočet <i data-lucide="arrow-up-right"></i></button></div>
+          <div class="cockpit-simple-head"><div><div class="cockpit-eyebrow"><i data-lucide="layout-dashboard"></i>${meta.isCurrent?'Tento mesiac':'Vybraný mesiac'}</div><h2>${esc(meta.label)}</h2></div><button type="button" class="cockpit-budget-link" onclick="showScreen('categories')">Kategórie <i data-lucide="arrow-up-right"></i></button></div>
           <div class="cockpit-hero ${signedClass(projectedBalance)}"><span>${primaryLabel}</span><strong>${formatCurrency(projectedBalance)}</strong><small>očakávaný príjem mínus odhad výdavkov</small></div>
           <div class="cockpit-glance cockpit-glance-two">
             <div><span>Minuté</span><strong>${formatCurrency(data.totalSpent)}</strong><small>${budgetUsage}% z rozpočtu</small></div>

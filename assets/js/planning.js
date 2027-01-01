@@ -70,7 +70,6 @@ async function refreshForecastNow() {
         // the forecast algorithm, Budget values, recurring plans or transactions.
         markForecastIndexDirty();
         renderAnnualPlanScreen();
-        if (typeof updateBudgetScreen === 'function') updateBudgetScreen();
         if (window.lucide) lucide.createIcons();
 
         showToast?.({type:'success', title:'Odhad je aktualizovaný', text:'Výdavky aj príjmy boli prepočítané z aktuálnych dát.'});
@@ -3202,7 +3201,6 @@ async function saveRecurringHistoryMatches(planId, btn) {
         saveData(false);
         markForecastIndexDirty();
         renderPlanningScreens();
-        updateBudgetScreen?.();
         renderList?.();
         closePlanningModal();
 
@@ -3366,7 +3364,6 @@ async function applyRecurringChange(id, scope) {
 
     renderList();
     renderPlanningScreens();
-    updateBudgetScreen?.();
 
     const result=await savePromise;
     showToast?.({
@@ -3447,7 +3444,6 @@ async function applyRecurringDelete(id, scope) {
     renderPlanningScreens();
     updateAnalytics();
     updateBurnRateTab();
-    if (typeof updateBudgetScreen === 'function') updateBudgetScreen();
     showToast?.({type:'success',title:'Pravidelná položka odstránená',text:scope==='one'?'Odstránená jedna budúca položka.':scope==='future'?'Odstránené budúce položky a plán bol ukončený.':'Odstránené všetky položky a plán.'});
     window._pendingRecurringDelete = null;
 }

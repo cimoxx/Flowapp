@@ -1,5 +1,5 @@
-function showScreen(screen) {
-    const screens = ['home', 'budget', 'categories', 'plan', 'recurring', 'analytics', 'burnrate'];
+function showScreen(screen, options) {
+    const screens = ['home', 'categories', 'plan', 'recurring', 'analytics', 'burnrate'];
 
     screens.forEach(name => {
         const el = document.getElementById(`screen-${name}`);
@@ -12,13 +12,15 @@ function showScreen(screen) {
     const target = document.getElementById(`screen-${screen}`);
     if (target) target.classList.remove('hidden');
 
-    ['home', 'budget', 'categories', 'plan', 'recurring', 'analytics', 'burnrate', 'settings'].forEach(name => {
+    ['home', 'categories', 'plan', 'recurring', 'analytics', 'burnrate', 'settings'].forEach(name => {
         const nav = document.getElementById(`nav-${name}`);
         if (nav) nav.classList.remove('active');
     });
 
     const activeNav = document.getElementById(`nav-${screen}`);
     if (activeNav) activeNav.classList.add('active');
+
+    if (typeof flowNav !== 'undefined') flowNav.visit(screen, options);
 
     if (screen === 'settings') {
         if (settings) settings.classList.remove('hidden');
@@ -35,8 +37,6 @@ function showScreen(screen) {
     } else if (screen === 'burnrate') {
         if (typeof renderChartMonthChips === 'function') renderChartMonthChips();
         if (typeof updateBurnRateTab === 'function') updateBurnRateTab();
-    } else if (screen === 'budget') {
-        if (typeof updateBudgetScreen === 'function') updateBudgetScreen();
     } else if (screen === 'categories') {
         if (typeof renderCategoriesScreen === 'function') renderCategoriesScreen();
     } else if (screen === 'plan') {
@@ -60,7 +60,6 @@ function refreshAllViews() {
     if (typeof renderList === 'function') renderList();
     if (typeof updateAnalytics === 'function') updateAnalytics();
     if (typeof updateBurnRateTab === 'function') updateBurnRateTab();
-    if (typeof updateBudgetScreen === 'function') updateBudgetScreen();
     if (typeof renderFinancialCockpit === 'function') renderFinancialCockpit();
     if (typeof renderPlanningScreens === 'function') renderPlanningScreens();
     if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -91,7 +90,6 @@ function handleLaunchShortcut() {
     if (typeof processRecurringPayments === 'function') processRecurringPayments();
     if (typeof renderList === 'function') renderList();
     if (typeof renderSwipeHint === 'function') renderSwipeHint();
-    if (typeof updateBudgetScreen === 'function') updateBudgetScreen();
     if (typeof renderFinancialCockpit === 'function') renderFinancialCockpit();
     if (typeof initPlanning === 'function') initPlanning();
 

@@ -3,6 +3,15 @@
  * (skript zároveň prepíše assets/js/version.js a CHANGELOG.md). */
 const FLOW_CHANGELOG = /*ENTRIES*/[
   {
+    "version": "2.68.0",
+    "title": "Krok späť, zobrazenie na šírku a na počítači",
+    "items": [
+      "Tlačidlo späť na telefóne (aj v prehliadači) vracia o krok: zavrie otvorené okno, detail kategórie alebo sa vráti na predchádzajúcu obrazovku. Appku zavrie až na Prehľade.",
+      "Na šírku telefónu, tablete a počítači je navigácia vľavo a obsah využíva celú šírku.",
+      "Záložka Rozpočet je zrušená. Mesačný rozpočet, zostatok a stav mesiaca sú hore v Kategóriách; ručná úprava rozpočtu ostáva v Ročnom pláne."
+    ]
+  },
+  {
     "version": "2.67.1",
     "title": "Zrušené pravidelné platby sa už nevracajú",
     "items": [

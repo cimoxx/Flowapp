@@ -21,6 +21,7 @@ const ASSETS = [
   './assets/js/cockpit.js',
   './assets/js/category-tab.js',
   './assets/js/planning.js',
+  './assets/js/back-nav.js',
   './assets/js/app.js'
 ];
 // Knižnice z CDN majú pevnú verziu (musí sedieť s index.html), aby sa appka nerozbila

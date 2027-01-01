@@ -111,7 +111,6 @@ function deleteCategoryByIndex(index) {
     renderList();
     updateAnalytics();
     updateBurnRateTab();
-    if (typeof updateBudgetScreen === 'function') updateBudgetScreen();
     processSyncQueue();
 }
 

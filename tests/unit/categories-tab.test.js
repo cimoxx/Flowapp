@@ -13,7 +13,9 @@ test('záložka Kategórie je v navigácii, obrazovke, showScreen, sw.js a nač�
     assert.match(html, /<main id="screen-categories"/);
     assert.match(html, /id="categories-month-card"/);
     assert.match(html, /id="categories-year-card"/);
-    assert.match(html, /grid-cols-9/);
+    assert.match(html, /grid-cols-8/);
+    assert.doesNotMatch(html, /screen-budget|nav-budget/);
+    assert.match(html, /id="budget-hero-cards"/);
     assert.ok(html.indexOf('assets/js/cockpit.js') < html.indexOf('assets/js/category-tab.js'));
     assert.match(read('sw.js'), /assets\/js\/category-tab\.js/);
     const app = read('assets/js/app.js');
